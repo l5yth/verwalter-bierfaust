@@ -14,25 +14,18 @@
 // limitations under the License.
 
 /**
- * @file Unit tests of the rendering against the DOM fakes (ACCEPTANCE D1 to
- * D8, D11, D14 as far as they need no browser).
+ * @file Unit tests of the rendering against the DOM fakes: the checks D1 to
+ * D14 as far as they need no browser, read with their amendments for the
+ * redesign.
  */
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { initialState } from '../../../src/js/app.js';
+import { byId, glyph, money, qualityClass, UMBRAL } from '../../../src/js/dom.js';
 import { STR } from '../../../src/js/i18n.js';
-import {
-  byId,
-  focusKey,
-  glyph,
-  money,
-  qualityClass,
-  refocus,
-  render,
-  UMBRAL,
-} from '../../../src/js/view.js';
+import { focusKey, refocus, render } from '../../../src/js/view.js';
 import { FakeDocument, fixtureStock } from '../../helpers/dom.js';
 
 // Dates print in the time zone of the acceptance checks.
@@ -69,14 +62,33 @@ function draw(change = {}, stock = fixtureStock()) {
 }
 
 /**
- * Ids of the bag tiles in order.
+ * Ids of the bag tiles in order, greyed tiles included.
  *
  * @param {FakeDocument} doc The document.
  * @returns {number[]} The ids.
  */
 function bagIds(doc) {
-  return doc.$('bag').children.map((tile) => Number(tile.dataset.id));
+  return doc
+    .$('bag')
+    .all('item')
+    .map((tile) => Number(tile.dataset.id));
 }
+
+/**
+ * Ids of the tiles at full strength, then of the greyed ones.
+ *
+ * @param {FakeDocument} doc The document.
+ * @returns {[number[], number[]]} The two lists, each in order.
+ */
+function strengths(doc) {
+  const tiles = doc.$('bag').all('item');
+  const ids = (/** @type {boolean} */ faded) =>
+    tiles.filter((t) => t.classList.contains('faded') === faded).map((t) => Number(t.dataset.id));
+  return [ids(false), ids(true)];
+}
+
+/** The bag order of the fixture by auction value. */
+const BAG = [11084, 249399, 2770, 286979, 6522, 248704, 2589, 2318, 1179, 774, 4238, 4632];
 
 test('D1 header, tiles and footer read as specified', () => {
   const { doc } = draw();
@@ -96,6 +108,7 @@ test('D1 header, tiles and footer read as specified', () => {
   assert.ok(doc.$('sum-auction').classList.contains('active'));
   assert.ok(!doc.$('sum-vendor').classList.contains('active'));
   assert.equal(doc.$('vault-heading').textContent, 'The vault, one bag');
+  assert.equal(doc.$('head-items').textContent, '12 items');
   assert.equal(doc.$('snapshot').textContent, 'Snapshot of 11 Dec 2026, 11:31');
   assert.equal(
     doc.$('footer-prices-text').textContent,
@@ -113,17 +126,22 @@ test('D1 header, tiles and footer read as specified', () => {
   assert.equal(doc.title, 'Zum Goldenen Hahn, guild bank');
 });
 
-test('D2 defaults are pressed and the bag holds 12 tiles with counts and captions', () => {
+test('D2 defaults: bag, value, auction, all types, the head at rest, 12 tiles', () => {
   const { doc } = draw();
-  for (const id of ['view-bag', 'sort-value', 'basis-auction', 'lang-en']) {
+  for (const id of ['view-bag', 'basis-auction', 'lang-en']) {
     assert.equal(doc.$(id).getAttribute('aria-pressed'), 'true', id);
   }
-  for (const id of ['view-list', 'sort-count', 'basis-vendor', 'lang-de']) {
+  for (const id of ['view-list', 'basis-vendor', 'lang-de']) {
     assert.equal(doc.$(id).getAttribute('aria-pressed'), 'false', id);
   }
-  assert.equal(doc.$('panel-hint').textContent, 'Pick an item to see its count and value.');
-  assert.equal(doc.$('panel-hint').hidden, false);
+  assert.equal(doc.$('sort-select').value, 'value');
+  assert.equal(doc.$('sort-face').textContent, 'Sort: Value');
+  assert.equal(doc.$('type-select').value, 'all');
+  assert.equal(doc.$('type-face').textContent, 'All types');
+  assert.equal(doc.$('head-rest').hidden, false);
+  assert.equal(doc.$('head-pin').hidden, true);
   assert.equal(doc.$('panel-body').hidden, true);
+  assert.ok(!doc.$('panel').classList.contains('open'));
   const tiles = doc
     .$('bag')
     .children.map((t) => [
@@ -153,6 +171,8 @@ test('D2 defaults are pressed and the bag holds 12 tiles with counts and caption
   assert.ok(ore.classList.contains('q1'));
   assert.ok(doc.$('bag').children[0].classList.contains('q3'));
   assert.ok(doc.$('bag').children[10].one('caption')?.classList.contains('none'));
+  assert.deepEqual(strengths(doc), [BAG, []]);
+  assert.equal(doc.$('bag').all('free').length, 0, 'no empty tile');
   assert.equal(doc.$('empty').hidden, true);
   assert.equal(doc.$('bag').hidden, false);
   assert.equal(doc.$('list-wrap').hidden, true);
@@ -166,97 +186,75 @@ test('D3 vendor basis marks the vendor tile and sorts the bag by vendor value', 
     bagIds(doc),
     [2589, 2770, 774, 2318, 249399, 4238, 6522, 1179, 11084, 4632, 286979, 248704],
   );
-  assert.equal(doc.$('types').children[0].textContent, 'TypeVendor');
+  assert.deepEqual(
+    bagIds(draw({ sort: 'count' }).doc),
+    [2770, 2589, 6522, 774, 1179, 2318, 249399, 11084, 286979, 248704, 4238, 4632],
+  );
+  assert.equal(draw({ sort: 'count' }).doc.$('sort-face').textContent, 'Sort: Count');
 });
 
-test('D4 the type column and the chips list every type with count and value', () => {
+test('D4 the type menu and the chips list each type with count and value', () => {
   const { doc, calls } = draw();
-  for (const box of ['types', 'chips']) {
-    const rows = doc
-      .$(box)
-      .findAll((el) => el.dataset.type !== undefined)
-      .map((b) => [
-        b.dataset.type,
-        b.one('type-label')?.textContent,
-        b.one('type-count')?.textContent,
-        b.one('type-value')?.textContent,
-        b.getAttribute('aria-pressed'),
-      ]);
-    assert.deepEqual(rows, [
-      ['all', 'All', '12', '5g 92s', 'true'],
-      ['cloth', 'Cloth', '1', '6s', 'false'],
-      ['leather', 'Leather', '1', '4s 5c', 'false'],
-      ['herb', 'Herbs', '1', '79s 92c', 'false'],
-      ['ore', 'Ore & Stone', '1', '71s 40c', 'false'],
-      ['gem', 'Gems', '1', '1s 76c', 'false'],
-      ['ench', 'Enchanting', '1', '3g 39s', 'false'],
-      ['meat', 'Meat & Fish', '1', '32s 50c', 'false'],
-      ['cons', 'Consumables', '1', '2s 10c', 'false'],
-      ['gear', 'Gear', '1', '40s', 'false'],
-      ['other', 'Other', '3', '14s 92c', 'false'],
+  const chips = doc
+    .$('chips')
+    .findAll((el) => el.dataset.type !== undefined)
+    .map((b) => [
+      b.dataset.type,
+      b.one('type-label')?.textContent,
+      b.one('type-count')?.textContent,
+      b.one('type-value')?.textContent,
+      b.getAttribute('aria-pressed'),
     ]);
-  }
+  assert.deepEqual(chips, [
+    ['all', 'All', '12', '5g 92s', 'true'],
+    ['cloth', 'Cloth', '1', '6s', 'false'],
+    ['leather', 'Leather', '1', '4s 5c', 'false'],
+    ['herb', 'Herbs', '1', '79s 92c', 'false'],
+    ['ore', 'Ore & Stone', '1', '71s 40c', 'false'],
+    ['gem', 'Gems', '1', '1s 76c', 'false'],
+    ['ench', 'Enchanting', '1', '3g 39s', 'false'],
+    ['meat', 'Meat & Fish', '1', '32s 50c', 'false'],
+    ['cons', 'Consumables', '1', '2s 10c', 'false'],
+    ['gear', 'Gear', '1', '40s', 'false'],
+    ['other', 'Other', '3', '14s 92c', 'false'],
+  ]);
+  assert.deepEqual(
+    doc.$('type-select').children.map((o) => [o.getAttribute('value'), o.textContent]),
+    [
+      ['all', 'All (12) · 5g 92s'],
+      ['cloth', 'Cloth (1) · 6s'],
+      ['leather', 'Leather (1) · 4s 5c'],
+      ['herb', 'Herbs (1) · 79s 92c'],
+      ['ore', 'Ore & Stone (1) · 71s 40c'],
+      ['gem', 'Gems (1) · 1s 76c'],
+      ['ench', 'Enchanting (1) · 3g 39s'],
+      ['meat', 'Meat & Fish (1) · 32s 50c'],
+      ['cons', 'Consumables (1) · 2s 10c'],
+      ['gear', 'Gear (1) · 40s'],
+      ['other', 'Other (3) · 14s 92c'],
+    ],
+  );
   doc.$('chips').children[10].click();
   assert.deepEqual(calls, [['type', 'other']]);
   const other = draw({ type: 'other' }).doc;
-  assert.deepEqual(bagIds(other), [248704, 4238, 4632]);
+  assert.deepEqual(strengths(other), [
+    [248704, 4238, 4632],
+    [11084, 249399, 2770, 286979, 6522, 2589, 2318, 1179, 774],
+  ]);
+  assert.equal(other.$('type-face').textContent, 'Other (3)');
+  assert.ok(other.$('type-menu').classList.contains('chosen'));
   assert.equal(other.$('sum-stock-value').textContent, '12 items');
   assert.equal(other.$('sum-auction-value').textContent, '5g 92s 40c');
 });
 
-test('D5 a search without hits shows the no-match text and no tile', () => {
+test('D5 a search without hits greys every tile and says so', () => {
   const { doc } = draw({ query: 'xyz' });
-  assert.deepEqual(bagIds(doc), []);
+  assert.deepEqual(strengths(doc), [[], BAG]);
   assert.equal(doc.$('empty').hidden, false);
   assert.equal(doc.$('empty').textContent, 'Nothing in the vault matches.');
-  assert.equal(doc.$('bag').hidden, true);
-  assert.deepEqual(bagIds(draw({ query: 'leinen', lang: 'de' }).doc), [2589, 4238]);
-});
-
-test('D6 the panel of Copper Ore', () => {
-  const { doc } = draw({ selected: 2770, sheet: true });
-  assert.equal(doc.$('panel-hint').hidden, true);
-  assert.equal(doc.$('panel-body').hidden, false);
-  assert.ok(doc.$('panel').classList.contains('open'));
-  const name = doc.$('panel-name');
-  assert.equal(name.textContent, 'Copper Ore');
-  assert.equal(name.getAttribute('href'), 'https://umbralmarket.com/forever/item/2770');
-  assert.equal(name.getAttribute('rel'), 'noopener noreferrer');
-  assert.equal(doc.$('panel-sub').textContent, 'Common · Ore & Stone');
-  assert.equal(doc.$('panel-count').textContent, '51');
-  assert.equal(doc.$('panel-where').textContent, 'Bank 51');
-  assert.equal(doc.$('panel-id').textContent, '2770');
-  assert.equal(doc.$('panel-auction-each').textContent, '1s 40c');
-  assert.equal(doc.$('panel-auction-total').textContent, '71s 40c');
-  assert.equal(doc.$('panel-auction').dataset.chosen, 'true');
-  assert.equal(doc.$('panel-vendor').dataset.chosen, 'false');
-  assert.equal(doc.$('panel-vendor-each').textContent, '5c');
-  assert.equal(doc.$('panel-vendor-total').textContent, '2s 55c');
-  assert.equal(doc.$('panel-wowhead-label').textContent, 'Open on Wowhead');
-  const wowhead = doc.$('panel-wowhead');
-  assert.equal(wowhead.getAttribute('href'), 'https://www.wowhead.com/forever/item=2770');
-  assert.equal(wowhead.getAttribute('rel'), 'noopener noreferrer');
-  assert.equal(wowhead.getAttribute('target'), '_blank');
-  assert.equal(doc.$('panel-close-label').textContent, 'Close');
-  assert.equal(doc.$('bag').children[2].getAttribute('aria-pressed'), 'true');
-  assert.equal(doc.$('bag').children[0].getAttribute('aria-pressed'), 'false');
-  assert.equal(doc.$('panel-picture').children[0].tags('img').length, 1);
-
-  const where = (/** @type {number} */ id) =>
-    draw({ selected: id }).doc.$('panel-where').textContent;
-  assert.equal(where(2589), 'Mail 15 · Void storage 5');
-  assert.equal(where(774), 'Bank 10 · Bags 1');
-  assert.equal(where(2318), 'On auction 9');
-  const box = draw({ selected: 4632, basis: 'vendor' }).doc;
-  assert.deepEqual(
-    ['auction-each', 'auction-total', 'vendor-each', 'vendor-total'].map(
-      (id) => box.$(`panel-${id}`).textContent,
-    ),
-    ['n/a', 'n/a', 'n/a', 'n/a'],
-  );
-  assert.equal(box.$('panel-vendor').dataset.chosen, 'true');
-  assert.equal(box.$('panel').classList.contains('open'), false);
-  assert.equal(box.$('panel-picture').children[0].all('glyph').length, 1);
+  assert.equal(doc.$('bag').hidden, false);
+  assert.deepEqual(strengths(draw({ query: 'leinen', lang: 'de' }).doc)[0], [2589, 4238]);
+  assert.deepEqual(strengths(draw({ query: 'leinen' }).doc)[0], [2589, 4238]);
 });
 
 test('D7 the list of the fixture: columns, rows, links and sums', () => {
@@ -271,12 +269,13 @@ test('D7 the list of the fixture: columns, rows, links and sums', () => {
   const rows = doc.$('list-body').children;
   assert.deepEqual(
     rows.map((tr) => Number(tr.dataset.id)),
-    [11084, 249399, 2770, 286979, 6522, 248704, 2589, 2318, 1179, 774, 4238, 4632],
+    BAG,
   );
   for (const tr of rows) {
     const link = tr.children[0].tags('a')[0];
     assert.equal(link.getAttribute('href'), `${UMBRAL}/item/${tr.dataset.id}`);
     assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
+    assert.equal(tr.getAttribute('tabindex'), '0');
   }
   assert.deepEqual(
     rows[2].children.map((cell) => cell.textContent),
@@ -287,11 +286,11 @@ test('D7 the list of the fixture: columns, rows, links and sums', () => {
     ['12 of 12 items shown', '', '125', '', '5g 92s 40c', '', '10s 62c'],
   );
   assert.equal(doc.$('show-all').hidden, true);
-  rows[2].children[0].one('pick')?.click();
+  rows[2].click();
   assert.deepEqual(calls, [['pick', 2770]]);
   const chosen = draw({ view: 'list', selected: 2770 }).doc.$('list-body').children[2];
   assert.ok(chosen.classList.contains('chosen'));
-  assert.equal(chosen.one('pick')?.getAttribute('aria-pressed'), 'true');
+  assert.equal(chosen.getAttribute('aria-current'), 'true');
 });
 
 test('D8 German texts, names and links', () => {
@@ -320,21 +319,63 @@ test('D8 German texts, names and links', () => {
     doc.$('footer-prices-text').textContent,
     'Auktionspreise: Auktionshaus der Horde, EU, RP-Regelwerk, Scan vom 11. Dez. 2026, 12:00 MEZ.',
   );
-  assert.equal(doc.$('panel-name').textContent, 'Kupfererz');
-  assert.equal(doc.$('panel-sub').textContent, 'Gewöhnlich · Erz & Stein');
+  assert.equal(doc.$('pin-name').textContent, 'Kupfererz');
+  assert.equal(doc.$('pin-sub').textContent, 'Gewöhnlich · Erz & Stein · Copper Ore');
   assert.equal(
-    doc.$('panel-wowhead').getAttribute('href'),
+    doc.$('pin-wowhead').getAttribute('href'),
     'https://www.wowhead.com/forever/de/item=2770',
   );
-  assert.equal(doc.$('panel-where').textContent, 'Bank 51');
+  assert.equal(doc.$('panel-name').textContent, 'Kupfererz');
   assert.equal(doc.$('lang-de').getAttribute('aria-pressed'), 'true');
+  assert.equal(doc.$('sort-face').textContent, 'Sortierung: Wert');
+  assert.equal(doc.$('type-face').textContent, 'Alle Arten');
   assert.equal(doc.title, 'Zum Goldenen Hahn, Gildenbank');
+});
+
+test('D10 the sheet of the narrow layout opens while an item is pinned', () => {
+  const { doc } = draw({ selected: 2770 });
+  assert.equal(doc.$('panel-body').hidden, false);
+  assert.ok(doc.$('panel').classList.contains('open'));
+  const name = doc.$('panel-name');
+  assert.equal(name.textContent, 'Copper Ore');
+  assert.equal(name.getAttribute('href'), 'https://umbralmarket.com/forever/item/2770');
+  assert.equal(name.getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(doc.$('panel-sub').textContent, 'Common · Ore & Stone · Kupfererz');
+  assert.equal(doc.$('panel-count').textContent, '51');
+  assert.equal(doc.$('panel-where').textContent, 'Bank 51');
+  assert.equal(doc.requested.has('panel-id'), false, 'no Item row');
+  assert.equal(doc.$('panel-auction-each').textContent, '1s 40c');
+  assert.equal(doc.$('panel-auction-total').textContent, '71s 40c');
+  assert.equal(doc.$('panel-auction').dataset.chosen, 'true');
+  assert.equal(doc.$('panel-vendor').dataset.chosen, 'false');
+  assert.equal(doc.$('panel-vendor-each').textContent, '5c');
+  assert.equal(doc.$('panel-vendor-total').textContent, '2s 55c');
+  assert.equal(doc.$('panel-wowhead-label').textContent, 'Open on Wowhead');
+  const wowhead = doc.$('panel-wowhead');
+  assert.equal(wowhead.getAttribute('href'), 'https://www.wowhead.com/forever/item=2770');
+  assert.equal(wowhead.getAttribute('rel'), 'noopener noreferrer');
+  assert.equal(wowhead.getAttribute('target'), '_blank');
+  assert.equal(doc.$('panel-close-label').textContent, 'Close');
+  assert.equal(doc.$('bag').children[2].getAttribute('aria-pressed'), 'true');
+  assert.equal(doc.$('bag').children[0].getAttribute('aria-pressed'), 'false');
+  assert.equal(doc.$('panel-picture').children[0].tags('img').length, 1);
+  const box = draw({ selected: 4632, basis: 'vendor' }).doc;
+  assert.deepEqual(
+    ['auction-each', 'auction-total', 'vendor-each', 'vendor-total'].map(
+      (id) => box.$(`panel-${id}`).textContent,
+    ),
+    ['n/a', 'n/a', 'n/a', 'n/a'],
+  );
+  assert.equal(box.$('panel-vendor').dataset.chosen, 'true');
+  assert.equal(box.$('panel-picture').children[0].all('glyph').length, 1);
+  assert.equal(draw({ selected: 774 }).doc.$('panel-where').textContent, 'Bank 10 · Bags 1');
 });
 
 test('D11 an empty vault says so and totals read zero', () => {
   const stock = { ...fixtureStock(), items: [], coin: 92 };
   const { doc } = draw({}, stock);
   assert.deepEqual(bagIds(doc), []);
+  assert.equal(doc.$('bag').hidden, true);
   assert.equal(doc.$('empty').hidden, false);
   assert.equal(
     doc.$('empty').textContent,
@@ -346,17 +387,23 @@ test('D11 an empty vault says so and totals read zero', () => {
   assert.equal(doc.$('sum-auction-note').textContent, '0 of 0 items priced');
   assert.equal(doc.$('sum-vendor-value').textContent, '0c');
   assert.equal(doc.$('sum-coin-value').textContent, '92c');
+  assert.equal(doc.$('head-items').textContent, '0 items');
 });
 
-test('D14 each tile is named <name>, <count>, <total>', () => {
+test('D14 each tile is named <name>, <count>, <total>; menus and fields have names', () => {
   const { doc, calls } = draw();
   const label = (/** @type {number} */ i) => doc.$('bag').children[i].getAttribute('aria-label');
   assert.equal(label(2), 'Copper Ore, 51, 71s 40c');
   assert.equal(label(11), 'Ornate Bronze Lockbox, 1, n/a');
   doc.$('bag').children[2].click();
   assert.deepEqual(calls, [['pick', 2770]]);
-  assert.equal(doc.$('search').getAttribute('aria-label'), 'Search items');
-  assert.equal(doc.$('search').getAttribute('placeholder'), 'Search items');
+  assert.equal(
+    doc.$('search').getAttribute('aria-label'),
+    'Search items by English or German name, type, quality or item ID',
+  );
+  assert.equal(doc.$('search').getAttribute('placeholder'), 'Search: name, type, quality');
+  assert.equal(doc.$('type-select').getAttribute('aria-label'), 'Type');
+  assert.equal(doc.$('sort-select').getAttribute('aria-label'), 'Sort');
   assert.equal(doc.$('langs').getAttribute('aria-label'), 'Language');
 });
 
@@ -375,13 +422,14 @@ test('unknown factions, rulesets, types and qualities fall back to raw values', 
   stock.prices.faction = 'Neutral';
   stock.prices.ruleset = 'seasonal';
   stock.items = [{ ...stock.items[4], type: 'mount', quality: 7, where: { bank: 51 } }];
-  const { doc } = draw({ selected: 2770, view: 'list' }, stock);
+  const { doc } = draw({ selected: stock.items[0].id, view: 'list' }, stock);
   assert.equal(doc.$('eyebrow').textContent, 'Temporary guild bank · Neutral · seasonal');
   assert.match(
     doc.$('footer-prices-text').textContent,
     /^Auction prices: Neutral auction house, EU, seasonal,/,
   );
-  assert.equal(doc.$('panel-sub').textContent, 'Legendary · mount');
+  assert.equal(doc.$('panel-sub').textContent, 'Legendary · mount · Kupfererz');
+  assert.equal(doc.$('pin-sub').textContent, 'Legendary · mount · Kupfererz');
   assert.equal(doc.$('list-body').children[0].children[1].textContent, 'mount');
   assert.equal(qualityClass(7), 'q5');
   assert.equal(qualityClass(-1), 'q0');
@@ -424,14 +472,14 @@ test('focus keys bring focus back to a rebuilt tile', () => {
   assert.equal(focusKey(/** @type {any} */ (doc)), null);
   doc.$('bag').children[2].focus();
   const key = focusKey(/** @type {any} */ (doc));
-  assert.equal(key, 'bag:2770');
+  assert.equal(key, 'bag:2770-0');
   render(/** @type {any} */ (doc), fixtureStock(), initialState('en'), recorder().on);
   assert.notEqual(doc.activeElement, doc.$('bag').children[2]);
   refocus(/** @type {any} */ (doc), key);
   assert.equal(doc.activeElement, doc.$('bag').children[2]);
-  refocus(/** @type {any} */ (doc), 'bag:1');
+  refocus(/** @type {any} */ (doc), 'bag:1-0');
   assert.equal(doc.activeElement, doc.$('bag').children[2]);
-  refocus(/** @type {any} */ (doc), 'types:other');
+  refocus(/** @type {any} */ (doc), 'chips:other');
   assert.equal(doc.activeElement.dataset.type, 'other');
   refocus(/** @type {any} */ (doc), null);
   assert.equal(doc.activeElement.dataset.type, 'other');

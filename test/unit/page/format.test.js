@@ -14,7 +14,7 @@
 // limitations under the License.
 
 /**
- * @file Unit tests of the money and time formats (SPEC K5, K6).
+ * @file Unit tests of the money and time formats.
  */
 
 import assert from 'node:assert/strict';

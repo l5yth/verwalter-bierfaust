@@ -66,3 +66,4 @@ Needs Node.js 24 or later, and Chromium or Google Chrome on `PATH`.
 ## License
 
 Apache-2.0, see `LICENSE`. Fonts: SIL Open Font License 1.1, see `src/fonts/`.
+The banner `src/img/banner.jpg` and the item icons the build copies are Blizzard Entertainment artwork and not covered by the Apache-2.0 license.

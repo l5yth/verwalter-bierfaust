@@ -14,7 +14,7 @@
 // limitations under the License.
 
 /**
- * Command-line arguments of `scripts/build.mjs` (SPEC K17).
+ * Command-line arguments of `scripts/build.mjs`.
  *
  * @module build/args
  */
@@ -41,7 +41,7 @@ export const USAGE =
  * Read the build options from the command line.
  *
  * @param {string[]} argv Arguments after the script name.
- * @returns {BuildOptions} The options, with the defaults of SPEC K17 filled in.
+ * @returns {BuildOptions} The options, with the defaults filled in.
  * @throws {UsageError} On an unknown option, a missing value or a positional argument.
  */
 export function parseBuildArgs(argv) {

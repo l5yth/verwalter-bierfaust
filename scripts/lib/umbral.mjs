@@ -15,7 +15,7 @@
 
 /**
  * Umbral Market API v1 and Blizzard's icon server: the URLs the build asks
- * and the parts of the answers it reads (SPEC K5, K7, K8).
+ * and the parts of the answers it reads.
  *
  * @module build/umbral
  */
@@ -53,7 +53,7 @@ import { typeOf } from './types.mjs';
  * @typedef {object} Tooltip
  * @property {string} name Item name in the tooltip's language.
  * @property {string | null} icon Icon name, or `null` without a usable one.
- * @property {string} type Type key (SPEC K8).
+ * @property {string} type Type key, one of the ten types.
  * @property {number | null} vendor Sell price in copper, or `null` without one.
  */
 
@@ -108,7 +108,7 @@ export function iconUrl(region, icon) {
 }
 
 /**
- * The error for an answer of the wrong shape (ACCEPTANCE C9h).
+ * The error for an answer of the wrong shape.
  *
  * @param {string} url Where the answer came from.
  * @returns {BuildError} The error.
@@ -140,7 +140,7 @@ export function parseJson(url, body) {
 
 /**
  * Pick the auction house: the first set with the configured ruleset, and in
- * it the house of the banker's faction (SPEC K5).
+ * it the house of the banker's faction.
  *
  * @param {string} url Where the house list came from.
  * @param {any} houses The parsed house list.
@@ -178,7 +178,7 @@ export function isoSeconds(seconds) {
 /**
  * Read the market values of an `/items` answer through its `fields` list.
  * Rows with a non-empty `bkey` are variants and never set a value; of the
- * plain rows of an id, the first with a number wins (ACCEPTANCE C9f, C9g).
+ * plain rows of an id, the first with a number wins.
  *
  * @param {string} url Where the answer came from.
  * @param {any} data The parsed answer.
@@ -214,7 +214,7 @@ export function readItems(url, data) {
 }
 
 /**
- * Read a tooltip: name, icon, type (SPEC K8) and vendor price (SPEC K5).
+ * Read a tooltip: name, icon, type and vendor price.
  *
  * @param {string} url Where the answer came from.
  * @param {any} data The parsed answer.

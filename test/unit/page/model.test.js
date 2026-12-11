@@ -14,8 +14,8 @@
 // limitations under the License.
 
 /**
- * @file Unit tests of totals, type filter, search, sorting and places
- * (SPEC K4, K5, K8) on the acceptance stock.
+ * @file Unit tests of totals, type filter, search, sorting and places on
+ * the acceptance stock.
  */
 
 import assert from 'node:assert/strict';
@@ -26,8 +26,8 @@ import { STR } from '../../../src/js/i18n.js';
 import {
   findItem,
   nameOf,
+  partition,
   placesOf,
-  shownItems,
   TYPES,
   totals,
   typeRows,
@@ -53,14 +53,13 @@ function state(change = {}) {
     type: 'all',
     query: '',
     selected: null,
-    sheet: false,
     showAll: false,
     ...change,
   };
 }
 
 /**
- * Ids of the items shown for some choices.
+ * Ids of the items that pass the filter for some choices, in order.
  *
  * @param {object} change Choices to override.
  * @returns {number[]} The ids in order.
@@ -68,10 +67,10 @@ function state(change = {}) {
 function ids(change) {
   const s = state(change);
   const locale = s.lang === 'de' ? 'de-DE' : 'en-GB';
-  return shownItems(items, s, locale).map((item) => item.id);
+  return partition(items, s, locale).matches.map((item) => item.id);
 }
 
-test('totals over the acceptance stock (ACCEPTANCE D1)', () => {
+test('totals over the acceptance stock', () => {
   assert.deepEqual(totals(items), {
     items: 12,
     units: 125,
@@ -111,8 +110,9 @@ test('D4 type entries with count and auction value', () => {
   ]);
   assert.deepEqual(
     typeRows([], 'vendor').map((r) => [r.type, r.count, r.value]),
-    TYPES.map((type) => [type, 0, null]),
+    [['all', 0, null]],
   );
+  assert.equal(TYPES.length, 11);
 });
 
 test('D2 default order is by auction value, unpriced last by name', () => {
@@ -149,13 +149,14 @@ test('D4 the Other filter leaves the three other items', () => {
   assert.deepEqual(ids({ type: 'other' }), [248704, 4238, 4632]);
 });
 
-test('D5 search ignores case, combines with the type and uses the page language', () => {
+test('D5 search ignores case, combines with the type and finds both languages', () => {
   assert.deepEqual(ids({ query: 'linen' }), [2589, 4238]);
   assert.deepEqual(ids({ query: 'LINEN' }), [2589, 4238]);
   assert.deepEqual(ids({ query: '  linen ' }), [2589, 4238]);
   assert.deepEqual(ids({ query: 'xyz' }), []);
   assert.deepEqual(ids({ query: 'linen', type: 'other' }), [4238]);
   assert.deepEqual(ids({ query: 'leinen', lang: 'de' }), [2589, 4238]);
+  assert.deepEqual(ids({ query: 'leinen' }), [2589, 4238]);
 });
 
 test('D6 places in panel order, unknown places last by name', () => {

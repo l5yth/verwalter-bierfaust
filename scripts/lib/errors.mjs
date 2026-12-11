@@ -16,12 +16,12 @@
 /**
  * Errors the build reports. The command line prints each as one line,
  * `build: <message>`, and exits 1 for a {@link BuildError} and 2 for a
- * {@link UsageError} (SPEC K17).
+ * {@link UsageError}.
  *
  * @module build/errors
  */
 
-/** A refusal (SPEC K2) or a failure (SPEC K7): exit 1. */
+/** A refused snapshot or a failed request: exit 1. */
 export class BuildError extends Error {
   /**
    * @param {string} message What went wrong, without the `build: ` prefix.

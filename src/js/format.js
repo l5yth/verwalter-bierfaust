@@ -14,7 +14,7 @@
 // limitations under the License.
 
 /**
- * Money and time formats of the page (SPEC K5, K6). Amounts are copper;
+ * Money and time formats of the page. Amounts are copper;
  * `null` stands for an item without a price.
  *
  * @module format

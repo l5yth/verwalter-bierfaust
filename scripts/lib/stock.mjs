@@ -14,8 +14,8 @@
 // limitations under the License.
 
 /**
- * The stock: what the banker can hand out (SPEC K3), and one `stock.json`
- * item per entry (SPEC K17).
+ * The stock: what the banker can hand out, and one `stock.json` item per
+ * entry.
  *
  * @module build/stock
  */
@@ -32,6 +32,8 @@
  * @property {InventoryItem} item The lagerbuch entry.
  * @property {number} count Units in stock: all units but the equipped ones.
  * @property {Record<string, number>} where Units per place, without `equipped`.
+ * @property {Record<string, number[]>} [stacks] Units of each stack per place,
+ *   without `equipped`; absent when the snapshot has none for the entry.
  */
 
 /**
@@ -49,9 +51,11 @@
  * @property {number} id Item id.
  * @property {{ en: string, de: string }} name Names per language.
  * @property {number} quality Quality.
- * @property {string} type Type key (SPEC K8).
+ * @property {string} type Type key, one of the ten types.
  * @property {number} count Units in stock.
  * @property {Record<string, number>} where Units per place.
+ * @property {Record<string, number[]>} [stacks] Units of each stack per place;
+ *   absent when the snapshot has none for the item.
  * @property {string | null} icon `icons/<icon>.jpg`, or `null`.
  * @property {number | null} auction Market value per unit in copper, or `null`.
  * @property {number | null} vendor Sell price per unit in copper, or `null`.
@@ -59,7 +63,8 @@
 
 /**
  * The entries in stock, sorted by id: bound entries and equipped units are
- * left out, and an entry with no unit left goes (SPEC K3).
+ * left out, and an entry with no unit left goes: none of them can be
+ * handed out.
  *
  * @param {InventoryItem[]} items The banker's item entries.
  * @returns {Holding[]} The entries in stock.
@@ -74,7 +79,15 @@ export function holdings(items) {
     const { equipped = 0, ...where } = item.where ?? {};
     const count = item.count - equipped;
     if (count > 0) {
-      held.push({ item, count, where });
+      /** @type {Holding} */
+      const holding = { item, count, where };
+      if (item.stacks !== undefined && item.stacks !== null) {
+        // Worn units are not stock, so neither are their stacks.
+        holding.stacks = Object.fromEntries(
+          Object.entries(item.stacks).filter(([place]) => place !== 'equipped'),
+        );
+      }
+      held.push(holding);
     }
   }
   return held.sort((a, b) => a.item.id - b.item.id);
@@ -82,7 +95,7 @@ export function holdings(items) {
 
 /**
  * One `stock.json` item. Names fall back to the lagerbuch name; type, icon and
- * vendor price come from the English tooltip (SPEC K7, K17).
+ * vendor price come from the English tooltip.
  *
  * @param {Holding} holding The entry in stock.
  * @param {TooltipPair} tips Its tooltips.
@@ -90,7 +103,7 @@ export function holdings(items) {
  * @param {Map<number, number>} auction Market values by item id.
  * @returns {StockItem} The item.
  */
-export function stockItem({ item, count, where }, tips, icons, auction) {
+export function stockItem({ item, count, where, stacks }, tips, icons, auction) {
   const icon = tips.en?.icon ?? null;
   return {
     id: item.id,
@@ -99,6 +112,7 @@ export function stockItem({ item, count, where }, tips, icons, auction) {
     type: tips.en?.type ?? 'other',
     count,
     where,
+    ...(stacks === undefined ? {} : { stacks }),
     icon: icon !== null && icons.has(icon) ? `icons/${icon}.jpg` : null,
     auction: auction.get(item.id) ?? null,
     vendor: tips.en?.vendor ?? null,

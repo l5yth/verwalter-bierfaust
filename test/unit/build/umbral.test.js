@@ -36,7 +36,7 @@ const SCOPE = { region: 'eu', ruleset: 'rp' };
 const unexpected = new BuildError(`${URL_}: unexpected answer`);
 
 describe('URLs', () => {
-  test('follow SPEC K7', () => {
+  test('are those of the price feed and the icon server', () => {
     assert.equal(housesUrl('eu'), 'https://umbralmarket.com/api/forever/v1/houses?region=eu');
     assert.equal(
       itemsUrl('eu', 'D', 'horde'),

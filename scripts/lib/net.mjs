@@ -14,9 +14,9 @@
 // limitations under the License.
 
 /**
- * Where the build gets its data: from fixture files (SPEC K17) or over the
- * network, one request at a time, with the User-Agent, the one retry and the
- * 30-day cache of SPEC K7.
+ * Where the build gets its data: from fixture files or over the network,
+ * one request at a time, with the User-Agent, the one retry and the 30-day
+ * cache that keep the build within the price feed's rules.
  *
  * @module build/net
  */
@@ -76,7 +76,7 @@ import { BuildError, messageOf } from './errors.mjs';
  * @property {() => number} now The time, in milliseconds since 1970.
  */
 
-/** The User-Agent of every request (SPEC K7). */
+/** The User-Agent of every request: the repository's name and address. */
 export const USER_AGENT = 'verwalter-bierfaust (+https://github.com/l5yth/verwalter-bierfaust)';
 
 /** Wait before the retry when the answer names none, in milliseconds. */
@@ -89,7 +89,7 @@ export const CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const EMPTY = Buffer.alloc(0);
 
 /**
- * How URLs map to files in a fixture folder (SPEC K17).
+ * How URLs map to files in a fixture folder.
  *
  * @type {Array<[RegExp, (match: RegExpExecArray) => string]>}
  */
@@ -130,7 +130,7 @@ export function fixtureFile(url) {
 
 /**
  * A transport that answers from a fixture folder: a missing file answers 404.
- * It never calls `fetch` and caches nothing (ACCEPTANCE C9j).
+ * It never calls `fetch` and caches nothing.
  *
  * @param {string} dir The fixture folder.
  * @returns {Transport} The transport.
@@ -188,7 +188,7 @@ function settle() {}
 /**
  * A fetcher over the network: every request carries the User-Agent, waits for
  * the one before it, and is retried once after a network error, a 429 or a
- * 5xx (ACCEPTANCE C9a to C9c).
+ * 5xx.
  *
  * @param {NetworkDeps} deps Fetch, sleep and clock.
  * @returns {Fetcher} The fetcher.
@@ -312,8 +312,8 @@ export async function writeCacheEntry(dir, key, answer, nowMs) {
 }
 
 /**
- * A transport that keeps 200 and 404 answers of cached requests for 30 days
- * (ACCEPTANCE C9d, C9e).
+ * A transport that keeps 200 and 404 answers of cached requests for 30
+ * days.
  *
  * @param {Fetcher} fetcher What asks the network.
  * @param {{ dir: string, now: () => number }} cache The cache folder and clock.

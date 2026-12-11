@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "generator": "lagerbuch 0.1.0",
+  "snapshot": "2026-12-11T10:31:04Z",
+  "characters": [
+    {
+      "name": "Verwalter Bierfaust",
+      "realm": "RP",
+      "guild": "Zum Goldenen Hahn",
+      "class": "WARRIOR",
+      "race": "Orc",
+      "faction": "Horde",
+      "money": 61340,
+      "free": {"bags": 30, "bank": 4, "void": 7},
+      "items": [
+        {"id": 2770, "name": "Copper Ore", "quality": 1, "bound": false, "count": 51, "where": {"bank": 51}, "stacks": {"bank": [20, 20, 11]}},
+        {"id": 6522, "name": "Deviate Fish", "quality": 1, "bound": false, "count": 13, "where": {"bank": 13}},
+        {"id": 249399, "name": "Frilled Lichen", "quality": 2, "bound": false, "count": 4, "where": {"bank": 4}},
+        {"id": 5573, "name": "Green Leather Bag", "quality": 1, "bound": false, "count": 1, "where": {"equipped": 1}},
+        {"id": 6948, "name": "Hearthstone", "quality": 1, "bound": true, "count": 1, "where": {"bank": 1}, "stacks": {"bank": [1]}},
+        {"id": 1179, "name": "Ice Cold Milk", "quality": 1, "bound": false, "count": 10, "where": {"bags": 10}},
+        {"id": 11084, "name": "Large Glimmering Shard", "quality": 3, "bound": false, "count": 3, "where": {"bank": 3}},
+        {"id": 2318, "name": "Light Leather", "quality": 1, "bound": false, "count": 9, "where": {"auctions": 9}},
+        {"id": 4238, "name": "Linen Bag", "quality": 1, "bound": false, "count": 2, "where": {"bank": 1, "equipped": 1}, "stacks": {"bank": [1], "equipped": [1]}},
+        {"id": 2589, "name": "Linen Cloth", "quality": 1, "bound": false, "count": 20, "where": {"mail": 15, "void": 5}, "stacks": {"mail": [10, 5], "void": [5]}},
+        {"id": 774, "name": "Malachite", "quality": 2, "bound": false, "count": 11, "where": {"bags": 1, "bank": 10}, "stacks": {"bags": [1], "bank": [10]}},
+        {"id": 4632, "name": "Ornate Bronze Lockbox", "quality": 2, "bound": false, "count": 1, "where": {"bags": 1}},
+        {"id": 286979, "name": "Rotmender's Gloves", "quality": 3, "bound": false, "count": 1, "where": {"auctions": 1}},
+        {"id": 248704, "name": "Waylaid Crate: Apprentice Parts", "quality": 2, "bound": false, "count": 1, "where": {"bank": 1}}
+      ]
+    }
+  ],
+  "guilds": [
+    {
+      "name": "Zum Goldenen Hahn",
+      "realm": "RP",
+      "money": 7700,
+      "items": [
+        {"id": 2589, "name": "Linen Cloth", "quality": 1, "bound": false, "count": 40}
+      ]
+    }
+  ],
+  "warband": {
+    "money": 250,
+    "items": [
+        {"id": 2770, "name": "Copper Ore", "quality": 1, "bound": false, "count": 100}
+    ]
+  }
+}

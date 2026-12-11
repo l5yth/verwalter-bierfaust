@@ -15,7 +15,7 @@
 
 /**
  * `npm run serve`: serve a built site at `/verwalter-bierfaust/`, the path
- * GitHub Pages gives it (SPEC K17). The end-to-end tests serve their builds
+ * GitHub Pages gives it. The end-to-end tests serve their builds
  * with {@link createSiteServer}.
  *
  * @module serve

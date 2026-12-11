@@ -14,7 +14,7 @@
 // limitations under the License.
 
 /**
- * Unit tests of the API-doc gate (ACCEPTANCE A4).
+ * Unit tests of the API-doc gate.
  *
  * @module test/docs-check
  */

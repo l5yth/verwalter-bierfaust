@@ -15,7 +15,7 @@
 
 /**
  * @file Unit tests of the page's behaviour: loading, choices, the language
- * memory and the sheet (ACCEPTANCE D2 to D10 as far as they need no browser).
+ * memory, the pin and the sheet, as far as they need no browser.
  */
 
 import assert from 'node:assert/strict';
@@ -78,7 +78,7 @@ function bigStock(n) {
   return stock;
 }
 
-test('initialState is the first visit of SPEC K4', () => {
+test('initialState is the first visit: bag, value, auction, all types, nothing pinned', () => {
   assert.deepEqual(initialState('de'), {
     lang: 'de',
     basis: 'auction',
@@ -87,7 +87,6 @@ test('initialState is the first visit of SPEC K4', () => {
     type: 'all',
     query: '',
     selected: null,
-    sheet: false,
     showAll: false,
   });
 });
@@ -99,18 +98,54 @@ test('start renders once and marks the body ready', () => {
   assert.equal(bagIds(doc).length, 12);
 });
 
-test('D3 the switches change sort and basis', () => {
-  const { doc } = run();
-  doc.$('sort-count').click();
+/**
+ * Choose an option of a menu, as the visitor does.
+ *
+ * @param {any} doc The document.
+ * @param {string} id Id of the `select`.
+ * @param {string} value The option's value.
+ * @returns {void}
+ */
+function choose(doc, id, value) {
+  doc.$(id).value = value;
+  doc.$(id).dispatch('change');
+}
+
+/**
+ * Type into the search field, as the visitor does.
+ *
+ * @param {any} doc The document.
+ * @param {string} text The text.
+ * @returns {void}
+ */
+function type(doc, text) {
+  doc.$('search').value = text;
+  doc.$('search').dispatch('input');
+}
+
+/**
+ * Ids of the bag tiles at full strength.
+ *
+ * @param {any} doc The document.
+ * @returns {number[]} The ids.
+ */
+function matchIds(doc) {
+  return doc
+    .$('bag')
+    .children.filter((/** @type {any} */ t) => !t.classList.contains('faded'))
+    .map((/** @type {any} */ t) => Number(t.dataset.id));
+}
+
+test('D3 the sort menu and the value switch change the order', () => {
+  const { doc, app } = run();
+  choose(doc, 'sort-select', 'count');
+  assert.equal(app.state.sort, 'count');
   assert.deepEqual(
     bagIds(doc),
     [2770, 2589, 6522, 774, 1179, 2318, 249399, 11084, 286979, 248704, 4238, 4632],
   );
-  assert.equal(doc.$('sort-count').getAttribute('aria-pressed'), 'true');
-  assert.equal(doc.$('sort-value').getAttribute('aria-pressed'), 'false');
-  doc.$('sort-name').click();
-  doc.$('sort-quality').click();
-  doc.$('sort-value').click();
+  assert.equal(doc.$('sort-face').textContent, 'Sort: Count');
+  choose(doc, 'sort-select', 'value');
   doc.$('basis-vendor').click();
   assert.deepEqual(
     bagIds(doc),
@@ -121,16 +156,17 @@ test('D3 the switches change sort and basis', () => {
   assert.ok(doc.$('sum-auction').classList.contains('active'));
 });
 
-test('D4 and D5 type entries and the search box filter the bag', () => {
+test('D4 and D5 the type menu, the chips and the search grey the bag', () => {
   const { doc, app } = run();
-  doc.$('types').children[11].click();
+  choose(doc, 'type-select', 'other');
   assert.equal(app.state.type, 'other');
-  assert.deepEqual(bagIds(doc), [248704, 4238, 4632]);
-  doc.$('search').value = 'linen';
-  doc.$('search').dispatch('input');
-  assert.deepEqual(bagIds(doc), [4238]);
+  assert.deepEqual(matchIds(doc), [248704, 4238, 4632]);
+  assert.equal(bagIds(doc).length, 12);
+  type(doc, 'linen');
+  assert.deepEqual(matchIds(doc), [4238]);
   doc.$('chips').children[0].click();
-  assert.deepEqual(bagIds(doc), [2589, 4238]);
+  assert.equal(app.state.type, 'all');
+  assert.deepEqual(matchIds(doc), [2589, 4238]);
 });
 
 test('D7 thirty items show 25 rows and Show all, then 30 rows', () => {
@@ -165,32 +201,102 @@ test('D9 the language switch is stored and wins over the browser', () => {
   assert.equal(run({ languages: ['en-US'], storage: new FakeStorage() }).app.state.lang, 'en');
 });
 
-test('D10 a tile opens the sheet; Close and Escape shut it and return focus', () => {
+test('D10 a tile opens the sheet; Close and Escape release the item and return focus', () => {
   const { doc, app } = run();
   doc.$('bag').children[2].focus();
   doc.$('bag').children[2].click();
   assert.equal(app.state.selected, 2770);
-  assert.equal(app.state.sheet, true);
   assert.ok(doc.$('panel').classList.contains('open'));
-  assert.equal(doc.activeElement.dataset.key, 'bag:2770');
+  assert.equal(doc.activeElement.dataset.key, 'bag:2770-0');
   doc.$('panel-close').focus();
   doc.$('panel-close').click();
-  assert.equal(app.state.sheet, false);
-  assert.equal(app.state.selected, 2770);
+  assert.equal(app.state.selected, null);
   assert.ok(!doc.$('panel').classList.contains('open'));
-  assert.equal(doc.activeElement.dataset.key, 'bag:2770');
+  assert.equal(doc.activeElement.dataset.key, 'bag:2770-0');
   doc.$('bag').children[2].click();
   doc.dispatch('keydown', { key: 'Enter' });
-  assert.equal(app.state.sheet, true);
+  assert.equal(app.state.selected, 2770);
   doc.dispatch('keydown', { key: 'Escape' });
-  assert.equal(app.state.sheet, false);
+  assert.equal(app.state.selected, null);
   doc.dispatch('keydown', { key: 'Escape' });
-  assert.equal(app.state.sheet, false);
+  assert.equal(app.state.selected, null);
   doc.$('view-list').click();
-  doc.$('list-body').children[0].children[0].one('pick').click();
+  doc.$('list-body').children[0].click();
   assert.equal(app.state.selected, 11084);
-  app.close();
+  app.release();
+  assert.equal(app.state.selected, null);
   assert.equal(doc.activeElement.dataset.key, 'list-body:11084');
+});
+
+test('RD2 a second click releases; so does the release button, which returns focus', () => {
+  const { doc, app } = run();
+  doc.$('bag').children[2].click();
+  assert.equal(app.state.selected, 2770);
+  assert.equal(doc.$('head-pin').hidden, false);
+  doc.$('bag').children[2].click();
+  assert.equal(app.state.selected, null);
+  assert.equal(doc.$('head-pin').hidden, true);
+  doc.$('bag').children[0].click();
+  doc.$('bag').children[2].click();
+  assert.equal(app.state.selected, 2770, 'one item at a time');
+  doc.$('pin-release').focus();
+  doc.$('pin-release').click();
+  assert.equal(app.state.selected, null);
+  assert.equal(doc.activeElement.dataset.key, 'bag:2770-0');
+});
+
+test('RD2 the pin survives sorting, filtering, the view and the language', () => {
+  const { doc, app } = run();
+  doc.$('bag').children[2].click();
+  choose(doc, 'sort-select', 'name');
+  choose(doc, 'type-select', 'other');
+  doc.$('view-list').click();
+  doc.$('lang-de').click();
+  assert.equal(app.state.selected, 2770);
+  assert.equal(doc.$('pin-name').textContent, 'Kupfererz');
+});
+
+test('RD3 Enter in the field pins the first match; Escape there empties it only', () => {
+  const { doc, app } = run();
+  doc.$('search').dispatch('keydown', { key: 'Enter' });
+  assert.equal(app.state.selected, null, 'no word, nothing pinned');
+  type(doc, 'linen');
+  doc.$('search').dispatch('keydown', { key: 'Enter' });
+  assert.equal(app.state.selected, 2589);
+  type(doc, 'zzzz');
+  doc.$('search').dispatch('keydown', { key: 'Enter' });
+  assert.equal(app.state.selected, 2589, 'no match, the pin stays');
+  doc.$('search').dispatch('keydown', { key: 'a' });
+  const esc = doc.$('search').dispatch('keydown', { key: 'Escape' });
+  assert.ok(esc.propagationStopped);
+  assert.equal(app.state.query, '');
+  assert.equal(doc.$('search').value, '');
+  assert.equal(app.state.selected, 2589);
+  doc.$('search').focus();
+  doc.dispatch('keydown', { key: 'Escape' });
+  assert.equal(app.state.selected, 2589, 'an Escape from the field never releases');
+});
+
+test('RD3 the clear button empties the field and returns focus to it', () => {
+  const { doc, app } = run();
+  type(doc, 'linen');
+  assert.equal(doc.$('search-clear').hidden, false);
+  doc.$('search-clear').focus();
+  doc.$('search-clear').click();
+  assert.equal(app.state.query, '');
+  assert.equal(doc.$('search-clear').hidden, true);
+  assert.equal(doc.activeElement, doc.$('search'));
+  assert.equal(matchIds(doc).length, 12);
+});
+
+test('RD7 passing between the layouts renders the page again', () => {
+  const { window, document, layout } = fakeWindow();
+  start(hostOf(/** @type {any} */ (window)), fixtureStock());
+  assert.equal(document.$('search').getAttribute('placeholder'), 'Search: name, type, quality');
+  assert.equal(layout.listeners.length, 1);
+  layout.wide = false;
+  layout.listeners[0]();
+  assert.equal(document.$('search').getAttribute('placeholder'), 'Search');
 });
 
 test('readLanguage and storeLanguage survive missing or blocked storage', () => {

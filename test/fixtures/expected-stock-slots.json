@@ -1,0 +1,244 @@
+{
+  "format": 1,
+  "banker": "Verwalter Bierfaust",
+  "realm": "RP",
+  "guild": "Zum Goldenen Hahn",
+  "faction": "Horde",
+  "city": "Orgrimmar",
+  "snapshot": "2026-12-11T10:31:04Z",
+  "coin": 61340,
+  "emptySlots": 34,
+  "prices": {
+    "region": "eu",
+    "ruleset": "rp",
+    "set": "D",
+    "faction": "horde",
+    "house": 120,
+    "scan": "2026-12-11T11:00:00Z"
+  },
+  "items": [
+    {
+      "id": 774,
+      "name": {
+        "en": "Malachite",
+        "de": "Malachit"
+      },
+      "quality": 2,
+      "type": "gem",
+      "count": 11,
+      "where": {
+        "bags": 1,
+        "bank": 10
+      },
+      "stacks": {
+        "bags": [
+          1
+        ],
+        "bank": [
+          10
+        ]
+      },
+      "icon": "icons/inv_misc_gem_emerald_03.jpg",
+      "auction": 16,
+      "vendor": 15
+    },
+    {
+      "id": 1179,
+      "name": {
+        "en": "Ice Cold Milk",
+        "de": "Eiskalte Milch"
+      },
+      "quality": 1,
+      "type": "cons",
+      "count": 10,
+      "where": {
+        "bags": 10
+      },
+      "icon": "icons/inv_drink_milk_01.jpg",
+      "auction": 21,
+      "vendor": 1
+    },
+    {
+      "id": 2318,
+      "name": {
+        "en": "Light Leather",
+        "de": "Leichtes Leder"
+      },
+      "quality": 1,
+      "type": "leather",
+      "count": 9,
+      "where": {
+        "auctions": 9
+      },
+      "icon": "icons/inv_misc_leatherscrap_03.jpg",
+      "auction": 45,
+      "vendor": 15
+    },
+    {
+      "id": 2589,
+      "name": {
+        "en": "Linen Cloth",
+        "de": "Leinenstoff"
+      },
+      "quality": 1,
+      "type": "cloth",
+      "count": 20,
+      "where": {
+        "mail": 15,
+        "void": 5
+      },
+      "stacks": {
+        "mail": [
+          10,
+          5
+        ],
+        "void": [
+          5
+        ]
+      },
+      "icon": "icons/inv_fabric_linen_01.jpg",
+      "auction": 30,
+      "vendor": 13
+    },
+    {
+      "id": 2770,
+      "name": {
+        "en": "Copper Ore",
+        "de": "Kupfererz"
+      },
+      "quality": 1,
+      "type": "ore",
+      "count": 51,
+      "where": {
+        "bank": 51
+      },
+      "stacks": {
+        "bank": [
+          20,
+          20,
+          11
+        ]
+      },
+      "icon": "icons/inv_ore_copper_01.jpg",
+      "auction": 140,
+      "vendor": 5
+    },
+    {
+      "id": 4238,
+      "name": {
+        "en": "Linen Bag",
+        "de": "Leinenbeutel"
+      },
+      "quality": 1,
+      "type": "other",
+      "count": 1,
+      "where": {
+        "bank": 1
+      },
+      "stacks": {
+        "bank": [
+          1
+        ]
+      },
+      "icon": "icons/inv_misc_bag_09.jpg",
+      "auction": null,
+      "vendor": 62
+    },
+    {
+      "id": 4632,
+      "name": {
+        "en": "Ornate Bronze Lockbox",
+        "de": "Ornate Bronze Lockbox"
+      },
+      "quality": 2,
+      "type": "other",
+      "count": 1,
+      "where": {
+        "bags": 1
+      },
+      "icon": null,
+      "auction": null,
+      "vendor": null
+    },
+    {
+      "id": 6522,
+      "name": {
+        "en": "Deviate Fish",
+        "de": "Deviatfisch"
+      },
+      "quality": 1,
+      "type": "meat",
+      "count": 13,
+      "where": {
+        "bank": 13
+      },
+      "icon": "icons/inv_misc_monsterhead_01.jpg",
+      "auction": 250,
+      "vendor": 4
+    },
+    {
+      "id": 11084,
+      "name": {
+        "en": "Large Glimmering Shard",
+        "de": "Großer gleißender Splitter"
+      },
+      "quality": 3,
+      "type": "ench",
+      "count": 3,
+      "where": {
+        "bank": 3
+      },
+      "icon": "icons/inv_enchant_shardglimmeringlarge.jpg",
+      "auction": 11325,
+      "vendor": 1
+    },
+    {
+      "id": 248704,
+      "name": {
+        "en": "Waylaid Crate: Apprentice Parts",
+        "de": "Verirrte Kiste: Lehrlingsteile"
+      },
+      "quality": 2,
+      "type": "other",
+      "count": 1,
+      "where": {
+        "bank": 1
+      },
+      "icon": "icons/inv_crate_07.jpg",
+      "auction": 1492,
+      "vendor": null
+    },
+    {
+      "id": 249399,
+      "name": {
+        "en": "Frilled Lichen",
+        "de": "Gekräuselte Flechte"
+      },
+      "quality": 2,
+      "type": "herb",
+      "count": 4,
+      "where": {
+        "bank": 4
+      },
+      "icon": "icons/inv_misc_food_109_honeylichen.jpg",
+      "auction": 1998,
+      "vendor": 30
+    },
+    {
+      "id": 286979,
+      "name": {
+        "en": "Rotmender's Gloves",
+        "de": "Handschuhe des Fäulnisheilers"
+      },
+      "quality": 3,
+      "type": "gear",
+      "count": 1,
+      "where": {
+        "auctions": 1
+      },
+      "icon": null,
+      "auction": 4000,
+      "vendor": null
+    }
+  ]
+}

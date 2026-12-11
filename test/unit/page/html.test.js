@@ -14,9 +14,9 @@
 // limitations under the License.
 
 /**
- * @file Unit tests of the page's markup and style sheet: every id the
- * scripts use exists, the policy and links are as SPEC K9 asks, and the
- * page loads nothing from elsewhere.
+ * @file Unit tests of the page's markup and style sheets: every id the
+ * scripts use exists, the policy and the links keep every request on the
+ * page's own origin, and the page loads nothing from elsewhere.
  */
 
 import assert from 'node:assert/strict';
@@ -28,7 +28,8 @@ import { fakeWindow, fixtureStock } from '../../helpers/dom.js';
 
 const SRC = new URL('../../../src/', import.meta.url);
 const html = readFileSync(new URL('index.html', SRC), 'utf8');
-const css = readFileSync(new URL('style.css', SRC), 'utf8');
+const vaultCss = readFileSync(new URL('vault.css', SRC), 'utf8');
+const css = readFileSync(new URL('style.css', SRC), 'utf8') + vaultCss;
 
 /** Ids declared in the markup. */
 const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
@@ -86,18 +87,35 @@ test('the contract elements of the page exist', () => {
     'sum-auction',
     'sum-vendor',
     'sum-coin',
+    'vault-head',
+    'head-rest',
+    'head-pin',
+    'head-items',
     'vault-heading',
     'snapshot',
+    'pin-name',
+    'pin-sub',
+    'pin-count',
+    'pin-place',
+    'pin-auction',
+    'pin-vendor',
+    'pin-wowhead',
+    'pin-release',
     'search',
-    'types',
+    'search-count',
+    'search-clear',
+    'type-select',
+    'sort-select',
     'chips',
+    'match-line',
+    'free-line',
+    'tip',
     'bag',
     'list',
     'list-sums',
     'show-all',
     'empty',
     'panel',
-    'panel-hint',
     'panel-name',
     'panel-wowhead',
     'panel-close',
@@ -112,6 +130,14 @@ test('the contract elements of the page exist', () => {
   assert.match(html, /<aside id="panel"/);
   assert.match(html, /<table id="list"/);
   assert.match(html, /<input id="search"/);
+  assert.match(html, /<div id="vault-head" class="vault-head" aria-live="polite">/);
+  assert.match(html, /<select id="type-select"/);
+  assert.match(html, /<select id="sort-select"/);
+  assert.match(
+    html,
+    /<link rel="stylesheet" href="style.css">\s*<link rel="stylesheet" href="vault.css">/,
+  );
+  assert.doesNotMatch(html, /id="types"|id="panel-hint"|class="side"/);
   for (const part of ['stock', 'auction', 'vendor', 'coin']) {
     for (const child of ['label', 'value', 'note']) {
       assert.match(html, new RegExp(`id="sum-${part}-${child}" class="sum-${child}"`));
@@ -130,5 +156,11 @@ test('D13 the style sheet loads every font file and sets the look', () => {
   }
   assert.match(css, /body \{[^}]*background: #12100e;[^}]*color: #f1e9da;/);
   assert.match(css, /outline: 2px solid #e6b450;/);
-  assert.match(css, /position: sticky;\s*top: 16px;/);
+});
+
+test('RD1 the vault head sticks at the top, the vault no longer clips', () => {
+  assert.match(vaultCss, /\.vault-head \{\s*position: sticky;\s*top: 0;/);
+  assert.doesNotMatch(vaultCss, /overflow: clip/);
+  assert.match(vaultCss, /\.item\.faded \{\s*opacity: 0\.28;\s*filter: grayscale\(1\);/);
+  assert.match(vaultCss, /\.list thead \.num \{\s*white-space: normal;/);
 });

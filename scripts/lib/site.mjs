@@ -14,7 +14,7 @@
 // limitations under the License.
 
 /**
- * The output folder (SPEC K17): `src/` copied unchanged, `data/stock.json`
+ * The output folder: `src/` copied unchanged, `data/stock.json`
  * and `icons/`, written into a temporary sibling and renamed into place, so a
  * failed build leaves the old folder as it was. A folder that is not empty
  * and holds no earlier build is never replaced.

@@ -15,17 +15,22 @@
 
 /**
  * The page's behaviour: loads the stock, keeps the visitor's choices and
- * renders again on every change (SPEC K4, K6).
+ * renders again on every change.
  *
  * @module app
  */
 
+import { byId } from './dom.js';
 import { pickLanguage, STORAGE_KEY, strings } from './i18n.js';
-import { byId, focusKey, refocus, render } from './view.js';
+import { partition } from './model.js';
+import { queryWords } from './search.js';
+import { tooltip } from './tooltip.js';
+import { focusKey, refocus, render } from './view.js';
 
 /**
  * @typedef {import('./model.js').State} State
  * @typedef {import('./model.js').Stock} Stock
+ * @typedef {import('./tooltip.js').Viewport} Viewport
  */
 
 /**
@@ -36,7 +41,13 @@ import { byId, focusKey, refocus, render } from './view.js';
  * @property {(url: string, init: RequestInit) => Promise<Response>} fetch Loads a file.
  * @property {Storage | null} storage Where the language choice is kept, if anywhere.
  * @property {readonly string[]} languages The browser's languages, most wanted first.
+ * @property {() => Viewport} viewport The window's size and scroll, and its layout.
+ * @property {(listener: () => void) => void} watchLayout Call a listener whenever the
+ *   window passes between the wide and the narrow layout.
  */
+
+/** The media query of the wide layout, as the style sheets have it. */
+export const WIDE = '(min-width: 900px)';
 
 /**
  * The running page.
@@ -44,14 +55,14 @@ import { byId, focusKey, refocus, render } from './view.js';
  * @typedef {object} App
  * @property {State} state The visitor's choices.
  * @property {(change: Partial<State>) => void} update Change choices and render.
- * @property {() => void} close Close the item sheet.
+ * @property {() => void} release Release the pinned item, which shuts the narrow sheet.
  */
 
-/** Where the build puts the stock (SPEC K17). */
+/** Where the build puts the stock. */
 export const STOCK_URL = 'data/stock.json';
 
 /**
- * The choices of a first visit (SPEC K4): bag, value, auction, all types.
+ * The choices of a first visit: bag, value, auction, all types.
  *
  * @param {string} lang `en` or `de`.
  * @returns {State} The choices.
@@ -65,7 +76,6 @@ export function initialState(lang) {
     type: 'all',
     query: '',
     selected: null,
-    sheet: false,
     showAll: false,
   };
 }
@@ -119,6 +129,14 @@ export function hostOf(win) {
     fetch: (url, init) => win.fetch(url, init),
     storage,
     languages: nav.languages?.length ? nav.languages : [nav.language ?? ''],
+    viewport: () => ({
+      width: win.innerWidth,
+      height: win.innerHeight,
+      x: win.scrollX,
+      y: win.scrollY,
+      wide: win.matchMedia(WIDE).matches,
+    }),
+    watchLayout: (listener) => win.matchMedia(WIDE).addEventListener('change', listener),
   };
 }
 
@@ -145,9 +163,12 @@ function onClick(doc, id, handler) {
 export function start(host, stock) {
   const doc = host.document;
   const state = initialState(pickLanguage(readLanguage(host.storage), host.languages));
+  const tips = tooltip(doc, host.viewport, () => state.lang);
   const on = {
-    pick: (/** @type {number} */ id) => update({ selected: id, sheet: true }),
+    pick: (/** @type {number} */ id) => update({ selected: state.selected === id ? null : id }),
     type: (/** @type {string} */ type) => update({ type, showAll: false }),
+    tip: tips.show,
+    untip: tips.hide,
   };
 
   /**
@@ -159,19 +180,29 @@ export function start(host, stock) {
   function update(change) {
     const key = focusKey(doc);
     Object.assign(state, change);
-    render(doc, stock, state, on);
+    render(doc, stock, state, on, host.viewport().wide);
     refocus(doc, key);
   }
 
   /**
-   * Close the item sheet and give focus back to the chosen tile.
+   * Release the pinned item and give focus to its first tile or its row, as
+   * the button that released it is gone.
    *
    * @returns {void}
    */
-  function close() {
-    update({ sheet: false });
-    const key = state.view === 'bag' ? `bag:${state.selected}` : `list-body:${state.selected}`;
-    refocus(doc, key);
+  function release() {
+    const id = state.selected;
+    update({ selected: null });
+    refocus(doc, state.view === 'bag' ? `bag:${id}-0` : `list-body:${id}`);
+  }
+
+  /**
+   * Empty the search field.
+   *
+   * @returns {void}
+   */
+  function clearSearch() {
+    update({ query: '', showAll: false });
   }
 
   for (const lang of ['en', 'de']) {
@@ -183,25 +214,51 @@ export function start(host, stock) {
   for (const basis of ['auction', 'vendor']) {
     onClick(doc, `basis-${basis}`, () => update({ basis }));
   }
-  for (const sort of ['value', 'count', 'name', 'quality']) {
-    onClick(doc, `sort-${sort}`, () => update({ sort }));
-  }
   for (const view of ['bag', 'list']) {
     onClick(doc, `view-${view}`, () => update({ view }));
   }
   onClick(doc, 'show-all', () => update({ showAll: true }));
-  onClick(doc, 'panel-close', close);
+  onClick(doc, 'pin-release', release);
+  onClick(doc, 'panel-close', release);
+  const typeMenu = /** @type {HTMLSelectElement} */ (byId(doc, 'type-select'));
+  typeMenu.addEventListener('change', () => update({ type: typeMenu.value, showAll: false }));
+  const sortMenu = /** @type {HTMLSelectElement} */ (byId(doc, 'sort-select'));
+  sortMenu.addEventListener('change', () => update({ sort: sortMenu.value }));
+
   const search = /** @type {HTMLInputElement} */ (byId(doc, 'search'));
   search.addEventListener('input', () => update({ query: search.value, showAll: false }));
+  search.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      // The field's Escape empties it; it does not also release the pin.
+      event.stopPropagation();
+      clearSearch();
+    } else if (event.key === 'Enter' && queryWords(state.query).length > 0) {
+      const first = partition(stock.items, state, strings(state.lang).locale).matches[0];
+      if (first !== undefined) {
+        update({ selected: first.id });
+      }
+    }
+  });
+  onClick(doc, 'search-clear', () => {
+    clearSearch();
+    search.focus();
+  });
   doc.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && state.sheet) {
-      close();
+    if (event.key !== 'Escape') {
+      return;
+    }
+    // Escape dismisses the tooltip, and releases a pinned item.
+    tips.hide();
+    if (state.selected !== null && event.target !== search) {
+      release();
     }
   });
 
-  render(doc, stock, state, on);
+  // The placeholder and the tooltip depend on the layout; render again when it flips.
+  host.watchLayout(() => update({}));
+  render(doc, stock, state, on, host.viewport().wide);
   doc.body.dataset.ready = 'true';
-  return { state, update, close };
+  return { state, update, release };
 }
 
 /**

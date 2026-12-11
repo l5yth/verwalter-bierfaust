@@ -1,0 +1,826 @@
+/*
+ * SPDX-FileCopyrightText: 2026-2027 l5yth
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * The vault: head line, controls row, bag and list, the type chips and the
+ * item sheet of the narrow layout. Loaded after style.css, whose palette and
+ * switches it uses.
+ */
+
+/* The vault does not clip: the tooltip and the menus may leave it. */
+.vault {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* The head line: the stock at rest, the pinned item otherwise; one height for both. */
+.vault-head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  box-sizing: border-box;
+  min-height: 69px;
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--raised);
+  border-bottom: 1px solid var(--line);
+  border-radius: 13px 13px 0 0;
+}
+.vault-head.pinned {
+  background: #2a2419;
+  border-bottom-color: var(--gold);
+}
+.head-rest {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.vault-title {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.snap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.snap-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.head-pin {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+}
+.pin-item {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pin-names {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pin-title,
+.pin-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pin-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.pin-sub {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--dim);
+}
+.pin-fig {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pin-label {
+  font-family: var(--narrow);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dimmer);
+}
+.pin-fig.chosen .pin-label {
+  color: var(--gold);
+}
+.pin-value {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pin-each {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dim);
+}
+.pin-wowhead {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pin-release {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: none;
+  color: var(--dim);
+  display: grid;
+  place-items: center;
+}
+.pin-release:hover {
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+/* Item names take their quality colour. */
+a.name,
+.pin-name,
+#panel-name {
+  color: var(--qtxt, var(--text));
+  text-decoration: none;
+}
+a.name:hover,
+.pin-name:hover,
+#panel-name:hover {
+  text-decoration: underline;
+}
+
+/* Controls row: search, type and sort menus, value and view switches; 44 px high. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.search {
+  position: relative;
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--gold);
+  pointer-events: none;
+}
+.search input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 14px 0 44px;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+.search input::placeholder {
+  color: var(--dimmer);
+}
+.search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+/* Room at the right for the count while a filter is on, and for the clear button. */
+.search.filtering input {
+  padding-right: 96px;
+  border-color: var(--gold);
+}
+.search:has(.search-clear:not([hidden])) input {
+  padding-right: 46px;
+}
+.search.filtering:has(.search-clear:not([hidden])) input {
+  padding-right: 128px;
+}
+.search-clear {
+  position: absolute;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  display: grid;
+  place-items: center;
+}
+.search-clear:hover {
+  color: var(--text);
+}
+.search-count {
+  position: absolute;
+  right: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--gold);
+  pointer-events: none;
+}
+.search-clear:not([hidden]) + .search-count {
+  right: 46px;
+}
+.search-count.zero {
+  color: #ee7b4a;
+}
+.menu {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.menu:hover,
+.menu.chosen {
+  color: var(--text);
+}
+.menu.chosen {
+  border-color: var(--gold);
+}
+.menu:has(.menu-select:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+/* The native menu lies over the face, unseen, and takes the pointer and the keys. */
+.menu-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.menu-select option {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Vault body: the notice, then the bag or the list. */
+.vault-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+.empty {
+  padding: 12px 16px;
+  border: 1px dashed var(--rule);
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+/* The bag: framed icons with count and value; greyed tiles and free slots. */
+.bag {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 14px 10px;
+}
+.item {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.item.faded {
+  opacity: 0.28;
+  filter: grayscale(1);
+}
+.free {
+  justify-self: center;
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  border: 2px solid #2e2923;
+  border-radius: 8px;
+  background: #1f1c18;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.glyph {
+  width: 58%;
+  height: 58%;
+  color: var(--qtxt, var(--dim));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.glyph-area {
+  fill: currentColor;
+  fill-opacity: 0.22;
+}
+.slot,
+.mini,
+.hslot,
+.pslot {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  border: 2px solid var(--ring, var(--qtxt, #4a4238));
+  border-radius: 8px;
+  background: #2a2622;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.slot {
+  width: 60px;
+  height: 60px;
+}
+.hslot {
+  width: 44px;
+  height: 44px;
+}
+.mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+.icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.list tbody tr.chosen .mini {
+  border-color: #e6b450;
+}
+/* Only a pointer that hovers lights a tile up; a finger would leave it lit. */
+@media (hover: hover) {
+  .item:hover .slot {
+    border-color: #e6b450;
+  }
+}
+.item[aria-pressed="true"] .slot {
+  border-color: #e6b450;
+  box-shadow: 0 0 0 3px rgba(230, 180, 80, 0.3);
+}
+.count {
+  position: absolute;
+  right: 4px;
+  bottom: 1px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 2px #12100e,
+    0 0 2px #12100e,
+    0 1px 2px #12100e;
+}
+.caption {
+  font-family: var(--narrow);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+.caption.none {
+  color: var(--dimmer);
+}
+
+/* The list: matching rows only; a row pins its item. */
+.list-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+/* At 900 px the vault holds 778 px; the list fits it without scrolling sideways. */
+.list {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.list th,
+.list td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #2e2923;
+  text-align: left;
+}
+.list thead th {
+  vertical-align: bottom;
+  font-family: var(--narrow);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dimmer);
+  border-bottom-color: var(--rule);
+}
+.list tfoot td {
+  border-bottom: 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+.list tbody tr {
+  cursor: pointer;
+}
+.list tbody tr:is(:hover, .chosen) > * {
+  background: #211d19;
+}
+.list .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Long German headings wrap rather than push the last column out of the box. */
+.list thead .num {
+  white-space: normal;
+}
+.list .gold {
+  font-weight: 600;
+  color: var(--gold);
+}
+.name-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+}
+.ghost {
+  align-self: center;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: none;
+  color: var(--dim);
+  font-weight: 600;
+}
+.ghost:hover {
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+/* Type chips of the narrow layout. */
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.type {
+  flex: none;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 14px;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--raised);
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.type[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: rgba(230, 180, 80, 0.14);
+  color: var(--text);
+}
+.type-count {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dimmer);
+}
+.type[aria-pressed="true"] .type-count {
+  color: var(--dim);
+}
+.type-value {
+  display: none;
+}
+
+/* The item sheet: the narrow layout's view of the pinned item. */
+.panel {
+  display: none;
+  box-sizing: border-box;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 18px;
+}
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.panel-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pslot {
+  width: 56px;
+  height: 56px;
+}
+.panel-names {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.panel-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.panel-sub {
+  font-size: 14px;
+  color: var(--dim);
+}
+.panel-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  font-variant-numeric: tabular-nums;
+}
+.facts dt {
+  color: var(--dimmer);
+}
+.facts dd {
+  text-align: right;
+}
+.prices {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.prices-head,
+.price-row {
+  display: grid;
+  grid-template-columns: 0.9fr 1fr 1.2fr;
+  gap: 8px;
+}
+.prices-head {
+  padding: 0 10px 4px;
+}
+.price-row {
+  align-items: baseline;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.price-row[data-chosen="true"] {
+  background: #2a2419;
+}
+.prices-head span + span,
+.price-row .each,
+.price-row .total {
+  text-align: right;
+  white-space: nowrap;
+}
+.price-row .total {
+  font-weight: 600;
+}
+.wowhead {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The tooltip of a tile: above the tiles and the head line, never in the pointer's way. */
+.tip {
+  position: absolute;
+  z-index: 10;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 260px;
+  padding: 10px 12px;
+  background: #0e0c0a;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  pointer-events: none;
+}
+.tip-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--qtxt, var(--text));
+}
+.tip-alt,
+.tip-meta,
+.tip-row {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.tip-alt {
+  color: var(--dim);
+}
+.tip-meta,
+.tip-label {
+  color: var(--dimmer);
+}
+.tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.tip-row.first {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.tip-value {
+  white-space: nowrap;
+  color: var(--text);
+}
+
+/* The narrow layout's lines: how many match, above the bag; the free slots, under it. */
+.match-line,
+.free-line {
+  display: none;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.match-line {
+  color: var(--gold);
+}
+.match-line.zero {
+  color: #ee7b4a;
+}
+.free-line {
+  text-align: center;
+  color: var(--dim);
+}
+
+/* Wide layout: segments 36 px high, so the controls row is 44 px throughout. */
+@media (min-width: 900px) {
+  .controls .seg {
+    height: 36px;
+  }
+  .chips {
+    display: none;
+  }
+}
+
+/* Narrow layout: search and value switch, chips, bag, item sheet. */
+@media (max-width: 899.98px) {
+  :is(.vault-head, .switch-label, .menu, .view-switch) {
+    display: none;
+  }
+  .vault {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .controls {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+  }
+  .search {
+    flex: 1 1 auto;
+  }
+  /* The match line above the bag counts here, and says when nothing matches. */
+  .search-count,
+  .empty.nomatch {
+    display: none;
+  }
+  .match-line,
+  .free-line {
+    display: block;
+  }
+  .search input,
+  .basis-switch .seg-group {
+    background: var(--panel);
+    border-radius: 10px;
+  }
+  .search.filtering input {
+    padding-right: 14px;
+  }
+  .search.filtering:has(.search-clear:not([hidden])) input {
+    padding-right: 46px;
+  }
+  .basis-switch .seg-group {
+    padding: 2px;
+  }
+  .basis-switch .seg {
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 8px;
+  }
+  .chips {
+    margin: 10px -16px 0;
+    padding: 0 16px 2px;
+  }
+  .vault-body {
+    padding: 14px 0 0;
+  }
+  .bag {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  }
+  .panel.open {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    max-height: 75vh;
+    overflow-y: auto;
+    padding: 18px 16px 20px;
+    background: var(--panel);
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.6);
+  }
+  .panel-body {
+    gap: 12px;
+  }
+}
+
+/* Elements the scripts hide: last of both sheets, so it wins over every display above. */
+body [hidden] {
+  display: none;
+}

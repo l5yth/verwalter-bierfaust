@@ -19,8 +19,16 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { parseBuildArgs, USAGE } from '../../../scripts/lib/args.mjs';
 import { BuildError, messageOf, UsageError } from '../../../scripts/lib/errors.mjs';
-import { readConfig, readInventory, readJsonFile } from '../../../scripts/lib/input.mjs';
-import { CONFIG, FIXTURE_INVENTORY, readJson, tempDir } from './helpers.js';
+import {
+  countFree,
+  freeMatches,
+  readConfig,
+  readInventory,
+  readJsonFile,
+  SLOT_PLACES,
+  stacksMatch,
+} from '../../../scripts/lib/input.mjs';
+import { CONFIG, FIXTURE_INVENTORY, readJson, SLOTS_INVENTORY, tempDir } from './helpers.js';
 
 const BANK = {
   banker: 'Verwalter Bierfaust',
@@ -31,7 +39,7 @@ const BANK = {
 };
 
 describe('arguments', () => {
-  test('defaults follow SPEC K17', () => {
+  test('defaults are the repository files, the network, _site and .cache', () => {
     assert.deepEqual(parseBuildArgs([]), {
       inventory: 'data/inventory.json',
       config: 'bank.json',
@@ -183,5 +191,92 @@ describe('input files', () => {
     const path = join(dir, 'bank.json');
     await writeFile(path, JSON.stringify({ ...BANK, ruleset: '' }));
     await assert.rejects(readConfig(path), new BuildError(`${path}: ruleset missing`));
+  });
+
+  test('RC1 the free slots of the bags and the bank are counted, not the void', async () => {
+    assert.equal((await readInventory(SLOTS_INVENTORY, BANK)).emptySlots, 34);
+    assert.equal((await readInventory(FIXTURE_INVENTORY, BANK)).emptySlots, null);
+    /** @type {Array<[unknown, number | null]>} */
+    const cases = [
+      [{ bags: 41, bank: 0, void: null }, 41],
+      [{ bags: 0, bank: 0 }, 0],
+      [{ bags: null, bank: 5 }, 5],
+      [{ bags: null, bank: null, void: 3 }, null],
+      [{ void: 3 }, null],
+      [{}, null],
+    ];
+    for (const [free, count] of cases) {
+      const path = await variant('free.json', (j) => {
+        j.characters[0].free = free;
+        return j;
+      });
+      assert.equal((await readInventory(path, BANK)).emptySlots, count, JSON.stringify(free));
+    }
+    assert.equal(countFree(null), null);
+    assert.deepEqual(SLOT_PLACES, ['bags', 'bank']);
+  });
+
+  test('RC2 a null free or null stacks count as absent', async () => {
+    const path = await variant('nulls.json', (j) => {
+      j.characters[0].free = null;
+      j.characters[0].items[0].stacks = null;
+      return j;
+    });
+    assert.equal((await readInventory(path, BANK)).emptySlots, null);
+  });
+
+  test('RC3 a free that is not a count per place is refused', async () => {
+    for (const [name, value] of [
+      ['freeneg.json', { bags: -1, bank: 0 }],
+      ['freestr.json', { bags: '41', bank: 0 }],
+      ['freefrac.json', { bags: 2.5, bank: 0 }],
+      ['freeshape.json', 41],
+      ['freelist.json', [41, 0]],
+    ]) {
+      const path = await variant(name, (j) => {
+        j.characters[0].free = value;
+        return j;
+      });
+      await assert.rejects(
+        readInventory(path, BANK),
+        new BuildError(`${path}: free is not a count per place`),
+      );
+    }
+    assert.equal(freeMatches({ bags: 41, bank: 0, void: null }), true);
+    assert.equal(freeMatches(null), false);
+  });
+
+  test('RC3 stacks that do not split where are refused', async () => {
+    /** @type {Array<[string, number, any]>} */
+    const cases = [
+      ['stacksum.json', 2770, { bank: [20, 20] }],
+      ['stackmissing.json', 2589, { mail: [15] }],
+      ['stackzero.json', 2770, { bank: [51, 0] }],
+      ['stackshape.json', 2770, [51]],
+      ['stackextra.json', 2770, { bank: [51], mail: [1] }],
+      ['stackempty.json', 2770, { bank: [] }],
+      ['stacktext.json', 2770, { bank: '51' }],
+      ['stackfrac.json', 2770, { bank: [50.5, 0.5] }],
+    ];
+    for (const [name, id, stacks] of cases) {
+      const path = await variant(name, (j) => {
+        j.characters[0].items.find((/** @type {any} */ x) => x.id === id).stacks = stacks;
+        return j;
+      });
+      await assert.rejects(
+        readInventory(path, BANK),
+        new BuildError(`${path}: item ${id}: stacks do not match where`),
+      );
+    }
+  });
+
+  test('RC3 stacks match where; equipped may be left out', () => {
+    assert.equal(stacksMatch({ bank: [20, 20, 11] }, { bank: 51 }), true);
+    assert.equal(stacksMatch({ bank: [1] }, { bank: 1, equipped: 1 }), true);
+    assert.equal(stacksMatch({ bank: [1], equipped: [1] }, { bank: 1, equipped: 1 }), true);
+    assert.equal(stacksMatch({ bank: [1], equipped: [2] }, { bank: 1, equipped: 1 }), false);
+    assert.equal(stacksMatch(null, { bank: 1 }), false);
+    assert.equal(stacksMatch({ bank: [1] }, undefined), false);
+    assert.equal(stacksMatch({}, undefined), true);
   });
 });

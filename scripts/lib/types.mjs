@@ -14,7 +14,7 @@
 // limitations under the License.
 
 /**
- * The item types of the type filter (SPEC K8): item class, subclass and icon
+ * The item types of the type filter: item class, subclass and icon
  * name decide, and the first matching rule wins.
  *
  * @module build/types
@@ -28,7 +28,7 @@
  */
 
 /**
- * The type of an item (SPEC K8, first match).
+ * The type of an item: the first rule that matches.
  *
  * @param {number | null | undefined} cls Item class, or `undefined` without tooltip data.
  * @param {number | null | undefined} sub Item subclass.
