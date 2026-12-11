@@ -174,7 +174,7 @@ describe('fixtures', () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  test('URLs map to the fixture files of SPEC K17', () => {
+  test('URLs map to fixture files by region, set, faction, item and language', () => {
     assert.equal(fixtureFile(HOUSES), 'umbral/houses-eu.json');
     assert.equal(fixtureFile(ITEMS), 'umbral/items-eu-D-horde.json');
     assert.equal(fixtureFile(TOOLTIP), 'umbral/tooltip-2770-de.json');

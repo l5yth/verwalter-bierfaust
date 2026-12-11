@@ -14,8 +14,8 @@
 // limitations under the License.
 
 /**
- * Zero-dependency Chromium driver for the end-to-end tests (ACCEPTANCE A6 and
- * Layer D): finds the browser on `PATH`, builds the test sites from the
+ * Zero-dependency Chromium driver for the end-to-end tests: finds the
+ * browser on `PATH`, builds the test sites from the
  * fixture, serves them, and speaks the DevTools protocol over the global
  * WebSocket.
  *
@@ -60,6 +60,7 @@ export const BASE = '/verwalter-bierfaust/';
  * @property {number} [height] Viewport height in CSS pixels; 900 by default.
  * @property {string} [lang] Browser language, such as `de-DE`; `en-US` by default.
  * @property {boolean} [mobile] Emulate a phone: viewport meta and touch.
+ * @property {boolean} [touch] Emulate a touch screen without a phone's viewport.
  */
 
 /**
@@ -108,7 +109,7 @@ export function makeTemp(prefix) {
 }
 
 /**
- * Build a site from the acceptance fixture, as ACCEPTANCE C1 does.
+ * Build a site from the acceptance fixture's recorded answers and icons.
  *
  * @param {string} inventory Path of the lagerbuch snapshot.
  * @param {string} out Output folder; must not exist yet.
@@ -423,6 +424,92 @@ export class Page {
   }
 
   /**
+   * Choose an option of a `select` the way the menu does: set its value and
+   * fire `change`.
+   *
+   * @param {string} selector CSS selector of the `select`.
+   * @param {string} value Value of the option.
+   * @returns {Promise<void>} Resolves after the change has rendered.
+   */
+  async choose(selector, value) {
+    const s = JSON.stringify(selector);
+    await this.evaluate(
+      `(() => { const el = document.querySelector(${s}); if (!el) throw new Error('no element ' + ${s}); el.value = ${JSON.stringify(value)}; el.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`,
+    );
+    await this.settle();
+  }
+
+  /**
+   * The centre of an element on the screen, after scrolling it to the middle
+   * of the window.
+   *
+   * @param {string} selector CSS selector.
+   * @param {number} index Which of the matching elements, 0 first.
+   * @returns {Promise<{ x: number, y: number }>} The point, in window coordinates.
+   */
+  centre(selector, index) {
+    const s = JSON.stringify(selector);
+    return this.evaluate(
+      `(() => { const el = document.querySelectorAll(${s})[${index}]; if (!el) throw new Error('no element ' + ${s}); el.scrollIntoView({ block: 'center', inline: 'center' }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`,
+    );
+  }
+
+  /**
+   * Move the mouse onto an element, as a hand on the mouse would.
+   *
+   * @param {string} selector CSS selector.
+   * @param {number} [index] Which of the matching elements, 0 first.
+   * @returns {Promise<void>} Resolves after the move has rendered.
+   */
+  async hover(selector, index = 0) {
+    const { x, y } = await this.centre(selector, index);
+    await this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+    await this.settle();
+  }
+
+  /**
+   * Move the mouse to the window's top left corner, off every tile.
+   *
+   * @returns {Promise<void>} Resolves after the move has rendered.
+   */
+  async mouseAway() {
+    await this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+    await this.settle();
+  }
+
+  /**
+   * Put a finger on an element, or lift it again. The page must emulate
+   * touch (`touch` or `mobile` of {@link PageOptions}).
+   *
+   * @param {string} selector CSS selector.
+   * @param {'touchStart' | 'touchEnd'} type Down or up.
+   * @returns {Promise<void>} Resolves after the touch has rendered.
+   */
+  async touch(selector, type) {
+    const { x, y } = await this.centre(selector, 0);
+    const touchPoints = type === 'touchStart' ? [{ x, y }] : [];
+    await this.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await this.settle();
+  }
+
+  /**
+   * Change the viewport, as a resized window would.
+   *
+   * @param {number} width Width in CSS pixels.
+   * @param {number} height Height in CSS pixels.
+   * @returns {Promise<void>} Resolves after the page has laid out again.
+   */
+  async resize(width, height) {
+    await this.send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await this.settle();
+  }
+
+  /**
    * Press and release a key through the input pipeline, as a keyboard would.
    *
    * @param {'Tab' | 'Enter' | 'Escape'} key The key.
@@ -555,7 +642,14 @@ export class Browser {
    * @param {PageOptions} options What to open and how.
    * @returns {Promise<Page>} The ready page.
    */
-  async newPage({ url, width = 1440, height = 900, lang = 'en-US', mobile = false }) {
+  async newPage({
+    url,
+    width = 1440,
+    height = 900,
+    lang = 'en-US',
+    mobile = false,
+    touch = false,
+  }) {
     const { browserContextId } = await this.cdp.send('Target.createBrowserContext');
     const { targetId } = await this.cdp.send('Target.createTarget', {
       url: 'about:blank',
@@ -582,7 +676,7 @@ export class Browser {
       deviceScaleFactor: 1,
       mobile,
     });
-    if (mobile) {
+    if (mobile || touch) {
       await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     }
     await page.goto(url);

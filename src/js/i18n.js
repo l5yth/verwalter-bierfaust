@@ -14,8 +14,7 @@
 // limitations under the License.
 
 /**
- * Texts of the page in English and German, and the choice of language
- * (SPEC K6, K8 labels, K17 texts).
+ * Texts of the page in English and German, and the choice of language.
  *
  * @module i18n
  */
@@ -39,7 +38,9 @@ export const STORAGE_KEY = 'verwalter-bierfaust.lang';
  * @property {string} totals Label of the totals.
  * @property {string} stStock Label of the stock tile.
  * @property {(n: number) => string} itemsWord The word after an item count.
+ * @property {(n: number) => string} itemsLine Items, as in `12 items`.
  * @property {(n: number) => string} unitsLine Units, as in `125 units`.
+ * @property {(n: number) => string} free Free slots, as in `34 slots free`.
  * @property {string} stAh Label of the auction tile.
  * @property {string} stVendor Label of the vendor tile.
  * @property {string} stCoin Label of the coin tile.
@@ -47,11 +48,17 @@ export const STORAGE_KEY = 'verwalter-bierfaust.lang';
  * @property {(priced: number, all: number) => string} priced Priced items out of all.
  * @property {string} frame Heading of the vault.
  * @property {(time: string) => string} snapshot Snapshot line from its time.
- * @property {string} search Search box label.
+ * @property {string} search Placeholder of the search field in the wide layout.
+ * @property {string} searchShort Placeholder of the search field in the narrow layout.
+ * @property {string} searchAria Accessible name of the search field.
+ * @property {string} clear Accessible name of the button that empties the search.
+ * @property {(matches: number, all: number) => string} hits Matches out of all, in the field.
+ * @property {(matches: number, all: number) => string} match Matches out of all, above the narrow bag.
  * @property {string} valueBy Label of the value switch.
  * @property {string} ah Auction basis.
  * @property {string} vendor Vendor basis.
- * @property {string} sort Label of the sort switch.
+ * @property {string} sort Accessible name of the sort menu.
+ * @property {(order: string) => string} sortBtn Face of the sort menu, from the order.
  * @property {string} sValue Sort by value.
  * @property {string} sCount Sort by count.
  * @property {string} sName Sort by name.
@@ -59,25 +66,28 @@ export const STORAGE_KEY = 'verwalter-bierfaust.lang';
  * @property {string} view Label of the view switch.
  * @property {string} bag Bag view.
  * @property {string} list List view.
- * @property {string} filter Label of the type filter.
- * @property {string} types Heading of the type filter.
- * @property {Record<string, string>} cats Type labels by key (SPEC K8).
+ * @property {string} filter Label of the type chips.
+ * @property {string} types Accessible name of the type menu.
+ * @property {string} allTypes Face of the type menu while no type is chosen.
+ * @property {Record<string, string>} cats Type labels by key.
  * @property {string[]} quality Quality names, 0 to 5.
  * @property {Record<string, string>} loc Location labels by key.
  * @property {Record<string, string>} rulesets Ruleset labels by key.
  * @property {Record<string, string>} factions Faction names by lower-case key.
  * @property {string} count Count label.
+ * @property {(n: number) => string} inStock Units in stock, as in `51 in stock`.
  * @property {string} where Location label.
  * @property {string} item Item label.
  * @property {string} price Price column.
  * @property {string} each Each column.
+ * @property {string} eachLc The word after a price each, as in `1s 40c each`.
  * @property {string} total Total column.
  * @property {string} na Text for no price.
  * @property {string} wowhead Wowhead link.
  * @property {string} close Close button.
+ * @property {string} release Accessible name of the button that releases the pinned item.
  * @property {string} noHits Text when nothing matches.
  * @property {(banker: string) => string} empty Text for an empty vault, from the banker.
- * @property {string} pickOne Text of the panel before a choice.
  * @property {string[]} th List column headings.
  * @property {(shown: number, all: number) => string} shown Rows shown out of all.
  * @property {string} showAll Show all button.
@@ -103,7 +113,9 @@ const EN = {
   totals: 'Totals',
   stStock: 'Stock',
   itemsWord: (n) => (n === 1 ? 'item' : 'items'),
+  itemsLine: (n) => `${n} ${n === 1 ? 'item' : 'items'}`,
   unitsLine: (n) => `${n} ${n === 1 ? 'unit' : 'units'}`,
+  free: (n) => `${n} ${n === 1 ? 'slot free' : 'slots free'}`,
   stAh: 'Auction value',
   stVendor: 'Vendor value',
   stCoin: 'Coin',
@@ -111,11 +123,17 @@ const EN = {
   priced: (a, b) => `${a} of ${b} ${b === 1 ? 'item' : 'items'} priced`,
   frame: 'The vault, one bag',
   snapshot: (time) => `Snapshot of ${time}`,
-  search: 'Search items',
+  search: 'Search: name, type, quality',
+  searchShort: 'Search',
+  searchAria: 'Search items by English or German name, type, quality or item ID',
+  clear: 'Clear the search',
+  hits: (a, b) => `${a} of ${b}`,
+  match: (a, b) => `${a} of ${b} ${a === 1 ? 'matches' : 'match'}`,
   valueBy: 'Value by',
   ah: 'Auction',
   vendor: 'Vendor',
   sort: 'Sort',
+  sortBtn: (order) => `Sort: ${order}`,
   sValue: 'Value',
   sCount: 'Count',
   sName: 'Name',
@@ -125,6 +143,7 @@ const EN = {
   list: 'List',
   filter: 'Filter by type',
   types: 'Type',
+  allTypes: 'All types',
   cats: {
     all: 'All',
     cloth: 'Cloth',
@@ -148,17 +167,19 @@ const EN = {
   },
   factions: { horde: 'Horde', alliance: 'Alliance' },
   count: 'Count',
+  inStock: (n) => `${n} in stock`,
   where: 'Where',
   item: 'Item',
   price: 'Price',
   each: 'Each',
+  eachLc: 'each',
   total: 'Total',
   na: 'n/a',
   wowhead: 'Open on Wowhead',
   close: 'Close',
+  release: 'Release the item',
   noHits: 'Nothing in the vault matches.',
   empty: (banker) => `The vault is empty. Mail items to ${banker} to stock it.`,
-  pickOne: 'Pick an item to see its count and value.',
   th: ['Item', 'Type', 'Count', 'Auction each', 'Auction total', 'Vendor each', 'Vendor total'],
   shown: (a, b) => `${a} of ${b} ${b === 1 ? 'item' : 'items'} shown`,
   showAll: 'Show all',
@@ -187,7 +208,9 @@ const DE = {
   totals: 'Summen',
   stStock: 'Bestand',
   itemsWord: (n) => (n === 1 ? 'Gegenstand' : 'Gegenstände'),
+  itemsLine: (n) => `${n} ${n === 1 ? 'Gegenstand' : 'Gegenstände'}`,
   unitsLine: (n) => `${n} Stück`,
+  free: (n) => `${n} ${n === 1 ? 'Platz frei' : 'Plätze frei'}`,
   stAh: 'Auktionswert',
   stVendor: 'Händlerwert',
   stCoin: 'Münzen',
@@ -195,11 +218,18 @@ const DE = {
   priced: (a, b) => `${a} von ${b} ${b === 1 ? 'Gegenstand' : 'Gegenständen'} bepreist`,
   frame: 'Der Tresor, ein Beutel',
   snapshot: (time) => `Stand vom ${time}`,
-  search: 'Gegenstände suchen',
+  search: 'Suche: Name, Art, Qualität',
+  searchShort: 'Suchen',
+  searchAria:
+    'Gegenstände nach deutschem oder englischem Namen, Art, Qualität oder Gegenstands-ID suchen',
+  clear: 'Suche leeren',
+  hits: (a, b) => `${a} von ${b}`,
+  match: (a, b) => `${a} von ${b} ${a === 1 ? 'passt' : 'passen'}`,
   valueBy: 'Wert nach',
   ah: 'Auktion',
   vendor: 'Händler',
   sort: 'Sortierung',
+  sortBtn: (order) => `Sortierung: ${order}`,
   sValue: 'Wert',
   sCount: 'Anzahl',
   sName: 'Name',
@@ -209,6 +239,7 @@ const DE = {
   list: 'Liste',
   filter: 'Nach Art filtern',
   types: 'Art',
+  allTypes: 'Alle Arten',
   cats: {
     all: 'Alle',
     cloth: 'Stoff',
@@ -232,17 +263,19 @@ const DE = {
   },
   factions: { horde: 'Horde', alliance: 'Allianz' },
   count: 'Anzahl',
+  inStock: (n) => `${n} auf Lager`,
   where: 'Lagerort',
   item: 'Gegenstand',
   price: 'Preis',
   each: 'Je Stück',
+  eachLc: 'je Stück',
   total: 'Gesamt',
   na: 'k. A.',
   wowhead: 'Auf Wowhead öffnen',
   close: 'Schließen',
+  release: 'Gegenstand lösen',
   noHits: 'Nichts im Tresor passt dazu.',
   empty: (banker) => `Der Tresor ist leer. Schickt Gegenstände per Post an ${banker}.`,
-  pickOne: 'Wähle einen Gegenstand, um Anzahl und Wert zu sehen.',
   th: [
     'Gegenstand',
     'Art',
@@ -278,7 +311,7 @@ export function strings(lang) {
 
 /**
  * The page language: a stored choice, else German when the browser's first
- * language is German, else English (SPEC K6).
+ * language is German, else English.
  *
  * @param {string | null} stored The stored choice, if any.
  * @param {readonly string[]} languages The browser's languages, most wanted first.

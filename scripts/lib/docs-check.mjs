@@ -14,7 +14,7 @@
 // limitations under the License.
 
 /**
- * API-doc gate (SPEC K11, K14; ACCEPTANCE A4). Biome cannot require JSDoc, so this
+ * API-doc gate. Biome cannot require JSDoc, so this
  * fails on any source file without an `@module` tag, on any undocumented API
  * symbol in `jsdoc -X` output, and on `tsc --noEmit` errors, which catch
  * missing `@param` and `@returns` types.

@@ -13,6 +13,7 @@ SPDX-License-Identifier: Apache-2.0
     <meta name="theme-color" content="#12100e">
     <title>Zum Goldenen Hahn, guild bank</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="vault.css">
     <script type="module" src="js/main.js"></script>
   </head>
   <body>
@@ -77,33 +78,68 @@ SPDX-License-Identifier: Apache-2.0
       </section>
 
       <section class="vault" aria-labelledby="vault-heading">
-        <div class="vault-head">
-          <h2 id="vault-heading" class="vault-title">The vault, one bag</h2>
-          <p class="snap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4ZM12 8V12L15 14"></path></svg>
-            <span id="snapshot"></span>
-          </p>
+        <div id="vault-head" class="vault-head" aria-live="polite">
+          <div id="head-rest" class="head-rest">
+            <h2 id="vault-heading" class="vault-title">The vault, one bag</h2>
+            <p class="snap">
+              <span id="head-items"></span>
+              <span class="snap-time">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4ZM12 8V12L15 14"></path></svg>
+                <span id="snapshot"></span>
+              </span>
+            </p>
+          </div>
+          <div id="head-pin" class="head-pin" hidden>
+            <div class="pin-item">
+              <span id="pin-picture" class="pin-picture"></span>
+              <div class="pin-names">
+                <h3 class="pin-title"><a id="pin-name" class="pin-name" href="https://umbralmarket.com/forever" target="_blank" rel="noopener noreferrer">Umbral Market</a></h3>
+                <p id="pin-sub" class="pin-sub"></p>
+              </div>
+            </div>
+            <p class="pin-fig">
+              <span id="pin-count-label" class="pin-label"></span>
+              <span class="pin-value"><span id="pin-count"></span><span id="pin-place" class="pin-each"></span></span>
+            </p>
+            <p id="pin-auction" class="pin-fig">
+              <span id="pin-auction-label" class="pin-label"></span>
+              <span class="pin-value"><span id="pin-auction-total"></span><span id="pin-auction-each" class="pin-each"></span></span>
+            </p>
+            <p id="pin-vendor" class="pin-fig">
+              <span id="pin-vendor-label" class="pin-label"></span>
+              <span class="pin-value"><span id="pin-vendor-total"></span><span id="pin-vendor-each" class="pin-each"></span></span>
+            </p>
+            <a id="pin-wowhead" class="pin-wowhead" href="https://www.wowhead.com/forever" target="_blank" rel="noopener noreferrer">Wowhead<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H20V10M20 4L11 13M18 14V19A1 1 0 0 1 17 20H5A1 1 0 0 1 4 19V7A1 1 0 0 1 5 6H10"></path></svg></a>
+            <button id="pin-release" class="pin-release" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"></path></svg>
+            </button>
+          </div>
         </div>
 
         <div class="controls">
-          <label class="search">
-            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 4A6.5 6.5 0 1 0 10.5 17A6.5 6.5 0 1 0 10.5 4ZM15.2 15.2L20 20"></path></svg>
+          <div id="search-box" class="search">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 4A6.5 6.5 0 1 0 10.5 17A6.5 6.5 0 1 0 10.5 4ZM15.2 15.2L20 20"></path></svg>
             <input id="search" type="search" autocomplete="off" spellcheck="false" aria-label="Search items">
-          </label>
+            <button id="search-clear" class="search-clear" type="button" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"></path></svg>
+            </button>
+            <span id="search-count" class="search-count" aria-live="polite" hidden></span>
+          </div>
+          <div id="type-menu" class="menu">
+            <span id="type-face" class="menu-face" aria-hidden="true"></span>
+            <svg class="menu-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9L12 15L18 9"></path></svg>
+            <select id="type-select" class="menu-select" aria-label="Type"></select>
+          </div>
+          <div id="sort-menu" class="menu">
+            <span id="sort-face" class="menu-face" aria-hidden="true"></span>
+            <svg class="menu-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9L12 15L18 9"></path></svg>
+            <select id="sort-select" class="menu-select" aria-label="Sort"></select>
+          </div>
           <fieldset id="basis-group" class="switch basis-switch" aria-label="Value by">
             <span id="basis-label" class="switch-label" aria-hidden="true"></span>
             <div class="seg-group">
               <button id="basis-auction" class="seg" type="button" aria-pressed="true"></button>
               <button id="basis-vendor" class="seg" type="button" aria-pressed="false"></button>
-            </div>
-          </fieldset>
-          <fieldset id="sort-group" class="switch sort-switch" aria-label="Sort">
-            <span id="sort-label" class="switch-label" aria-hidden="true"></span>
-            <div class="seg-group">
-              <button id="sort-value" class="seg" type="button" aria-pressed="true"></button>
-              <button id="sort-count" class="seg" type="button" aria-pressed="false"></button>
-              <button id="sort-name" class="seg" type="button" aria-pressed="false"></button>
-              <button id="sort-quality" class="seg" type="button" aria-pressed="false"></button>
             </div>
           </fieldset>
           <fieldset id="view-group" class="seg-group view-switch" aria-label="View">
@@ -121,70 +157,64 @@ SPDX-License-Identifier: Apache-2.0
         <fieldset id="chips" class="chips" aria-label="Filter by type"></fieldset>
 
         <div class="vault-body">
-          <div class="stock">
-            <div id="bag" class="bag"></div>
-            <div id="list-wrap" class="list-wrap" hidden>
-              <div class="table-scroll">
-                <table id="list" class="list">
-                  <thead><tr id="list-head"></tr></thead>
-                  <tbody id="list-body"></tbody>
-                  <tfoot><tr id="list-sums"></tr></tfoot>
-                </table>
-              </div>
-              <button id="show-all" class="ghost" type="button" hidden></button>
+          <p id="match-line" class="match-line" aria-live="polite" hidden></p>
+          <p id="empty" class="empty"></p>
+          <div id="bag" class="bag"></div>
+          <p id="free-line" class="free-line" hidden></p>
+          <div id="list-wrap" class="list-wrap" hidden>
+            <div class="table-scroll">
+              <table id="list" class="list">
+                <thead><tr id="list-head"></tr></thead>
+                <tbody id="list-body"></tbody>
+                <tfoot><tr id="list-sums"></tr></tfoot>
+              </table>
             </div>
-            <p id="empty" class="empty"></p>
-          </div>
-
-          <div class="side">
-            <fieldset id="types" class="types" aria-label="Filter by type"></fieldset>
-            <aside id="panel" class="panel" aria-label="Item">
-              <p id="panel-hint" class="dim"></p>
-              <div id="panel-body" class="panel-body" hidden>
-                <div class="panel-top">
-                  <span id="panel-picture" class="panel-picture"></span>
-                  <div class="panel-names">
-                    <h3 class="panel-title"><a id="panel-name" href="https://umbralmarket.com/forever" target="_blank" rel="noopener noreferrer">Umbral Market</a></h3>
-                    <p id="panel-sub" class="panel-sub"></p>
-                  </div>
-                  <button id="panel-close" class="panel-close" type="button">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"></path></svg>
-                    <span id="panel-close-label" class="sr-only"></span>
-                  </button>
-                </div>
-                <dl class="facts">
-                  <dt id="panel-count-label"></dt>
-                  <dd id="panel-count" class="strong"></dd>
-                  <dt id="panel-where-label"></dt>
-                  <dd id="panel-where"></dd>
-                  <dt id="panel-id-label"></dt>
-                  <dd id="panel-id" class="dim"></dd>
-                </dl>
-                <div class="prices">
-                  <div class="prices-head">
-                    <span id="panel-price-label"></span>
-                    <span id="panel-each-label"></span>
-                    <span id="panel-total-label"></span>
-                  </div>
-                  <div id="panel-auction" class="price-row">
-                    <span id="panel-auction-label"></span>
-                    <span id="panel-auction-each" class="each"></span>
-                    <span id="panel-auction-total" class="total"></span>
-                  </div>
-                  <div id="panel-vendor" class="price-row">
-                    <span id="panel-vendor-label"></span>
-                    <span id="panel-vendor-each" class="each"></span>
-                    <span id="panel-vendor-total" class="total"></span>
-                  </div>
-                </div>
-                <a id="panel-wowhead" class="wowhead" href="https://www.wowhead.com/forever" target="_blank" rel="noopener noreferrer">
-                  <span id="panel-wowhead-label">Open on Wowhead</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H20V10M20 4L11 13M18 14V19A1 1 0 0 1 17 20H5A1 1 0 0 1 4 19V7A1 1 0 0 1 5 6H10"></path></svg>
-                </a>
-              </div>
-            </aside>
+            <button id="show-all" class="ghost" type="button" hidden></button>
           </div>
         </div>
+
+        <aside id="panel" class="panel" aria-label="Item">
+          <div id="panel-body" class="panel-body" hidden>
+            <div class="panel-top">
+              <span id="panel-picture" class="panel-picture"></span>
+              <div class="panel-names">
+                <h3 class="panel-title"><a id="panel-name" href="https://umbralmarket.com/forever" target="_blank" rel="noopener noreferrer">Umbral Market</a></h3>
+                <p id="panel-sub" class="panel-sub"></p>
+              </div>
+              <button id="panel-close" class="panel-close" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"></path></svg>
+                <span id="panel-close-label" class="sr-only"></span>
+              </button>
+            </div>
+            <dl class="facts">
+              <dt id="panel-count-label"></dt>
+              <dd id="panel-count" class="strong"></dd>
+              <dt id="panel-where-label"></dt>
+              <dd id="panel-where"></dd>
+            </dl>
+            <div class="prices">
+              <div class="prices-head">
+                <span id="panel-price-label"></span>
+                <span id="panel-each-label"></span>
+                <span id="panel-total-label"></span>
+              </div>
+              <div id="panel-auction" class="price-row">
+                <span id="panel-auction-label"></span>
+                <span id="panel-auction-each" class="each"></span>
+                <span id="panel-auction-total" class="total"></span>
+              </div>
+              <div id="panel-vendor" class="price-row">
+                <span id="panel-vendor-label"></span>
+                <span id="panel-vendor-each" class="each"></span>
+                <span id="panel-vendor-total" class="total"></span>
+              </div>
+            </div>
+            <a id="panel-wowhead" class="wowhead" href="https://www.wowhead.com/forever" target="_blank" rel="noopener noreferrer">
+              <span id="panel-wowhead-label">Open on Wowhead</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H20V10M20 4L11 13M18 14V19A1 1 0 0 1 17 20H5A1 1 0 0 1 4 19V7A1 1 0 0 1 5 6H10"></path></svg>
+            </a>
+          </div>
+        </aside>
       </section>
     </main>
 
@@ -192,5 +222,7 @@ SPDX-License-Identifier: Apache-2.0
       <p id="footer-prices"><span id="footer-prices-text"></span> <a id="umbral-link" href="https://umbralmarket.com/forever" target="_blank" rel="noopener noreferrer">Data by Umbral Market</a></p>
       <p id="footer-sources"></p>
     </footer>
+
+    <div id="tip" class="tip" role="tooltip" hidden></div>
   </body>
 </html>

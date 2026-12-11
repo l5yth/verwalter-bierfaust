@@ -14,9 +14,9 @@
 // limitations under the License.
 
 /**
- * The two files the build reads: `bank.json` (SPEC K12) and the lagerbuch
- * snapshot, which it refuses unless it holds the banker and no one else
- * (SPEC K2).
+ * The two files the build reads: `bank.json` and the lagerbuch snapshot,
+ * which it refuses unless it holds the banker and no one else, so that a
+ * full-account export is never published.
  *
  * @module build/input
  */
@@ -45,6 +45,8 @@ import { BuildError } from './errors.mjs';
  * @property {boolean} [bound] Whether the item is bound.
  * @property {number} count Units in all places together.
  * @property {Record<string, number>} [where] Units per place.
+ * @property {Record<string, number[]> | null} [stacks] Units of each stack, per
+ *   place; absent or `null` when lagerbuch does not write them.
  */
 
 /**
@@ -56,6 +58,9 @@ import { BuildError } from './errors.mjs';
  * @property {string} [guild] Guild name.
  * @property {string} faction `Horde`, `Alliance` or `Neutral`.
  * @property {number} [money] Coin in copper; absent with `--no-money`.
+ * @property {Record<string, number | null> | null} [free] Free slots per place, such
+ *   as `bags`, `bank` and `void`; a place lagerbuch cannot tell is `null`, and the
+ *   whole is absent before lagerbuch 0.2.0.
  * @property {InventoryItem[]} items Item entries.
  */
 
@@ -65,6 +70,8 @@ import { BuildError } from './errors.mjs';
  * @typedef {object} Snapshot
  * @property {Character} banker The banker's character.
  * @property {string | null} snapshot When the snapshot was taken (ISO 8601), if known.
+ * @property {number | null} emptySlots Empty slots of the banker's bags and bank, or
+ *   `null` when the snapshot does not count them.
  */
 
 /** The keys `bank.json` must hold, each a non-empty string. */
@@ -125,13 +132,85 @@ function usableCharacter(character) {
 }
 
 /**
+ * Whether a value is a whole number of 0 or more.
+ *
+ * @param {unknown} value The value.
+ * @returns {boolean} `true` for a count.
+ */
+function isCount(value) {
+  return Number.isInteger(value) && /** @type {number} */ (value) >= 0;
+}
+
+/** The places whose free slots the page counts: the bags and the bank. */
+export const SLOT_PLACES = /** @type {const} */ (['bags', 'bank']);
+
+/**
+ * Whether a snapshot's `free` is a count per place: an object whose every
+ * value is a count, or `null` for a place lagerbuch cannot tell.
+ *
+ * @param {unknown} free The banker's `free`.
+ * @returns {boolean} `true` when it is.
+ */
+export function freeMatches(free) {
+  if (typeof free !== 'object' || free === null || Array.isArray(free)) {
+    return false;
+  }
+  return Object.values(free).every((n) => n === null || isCount(n));
+}
+
+/**
+ * The free slots the page shows: those of the bags and the bank. The void
+ * storage holds no bag slot, so it stays out. A place that is `null` is not
+ * known; when neither is known, nothing is counted.
+ *
+ * @param {Record<string, number | null> | null} free The banker's checked `free`.
+ * @returns {number | null} The count, or `null` when unknown.
+ */
+export function countFree(free) {
+  const known = SLOT_PLACES.map((place) => free?.[place]).filter((n) => typeof n === 'number');
+  return known.length === 0 ? null : known.reduce((sum, n) => sum + n, 0);
+}
+
+/**
+ * Whether an item's stacks split its places exactly. Each place named in the
+ * stacks holds a non-empty list of positive whole numbers that add up to the
+ * units of that place; every place but `equipped` is named, so that a page
+ * drawing one tile per stack shows every unit in stock.
+ *
+ * @param {unknown} stacks The item's `stacks`.
+ * @param {unknown} where The item's `where`.
+ * @returns {boolean} `true` when they match.
+ */
+export function stacksMatch(stacks, where) {
+  if (typeof stacks !== 'object' || stacks === null || Array.isArray(stacks)) {
+    return false;
+  }
+  /** @type {Record<string, unknown>} */
+  const places = typeof where === 'object' && where !== null ? { ...where } : {};
+  for (const [place, counts] of Object.entries(stacks)) {
+    if (!Object.hasOwn(places, place) || !Array.isArray(counts) || counts.length === 0) {
+      return false;
+    }
+    if (!counts.every((n) => Number.isInteger(n) && n > 0)) {
+      return false;
+    }
+    if (counts.reduce((sum, n) => sum + n, 0) !== places[place]) {
+      return false;
+    }
+  }
+  return Object.keys(places).every((place) => place === 'equipped' || Object.hasOwn(stacks, place));
+}
+
+/**
  * Read the lagerbuch snapshot and pick the banker out of it.
  *
  * @param {string} path The snapshot file.
  * @param {BankConfig} bank Who the banker is.
- * @returns {Promise<Snapshot>} The banker and the snapshot time.
+ * @returns {Promise<Snapshot>} The banker, the snapshot time and the empty slots.
  * @throws {BuildError} When the file is not JSON, its format is not 1, the
- *   banker is missing, or any other character is present (SPEC K2).
+ *   banker is missing, any other character is present, the banker's `free`
+ *   is not a count per place, or an item's `stacks` do not split its
+ *   `where`. A wrong snapshot is never published.
  */
 export async function readInventory(path, bank) {
   const data = await readJsonFile(path);
@@ -151,5 +230,19 @@ export async function readInventory(path, bank) {
   if (!usableCharacter(banker)) {
     throw new BuildError(`${path}: ${bank.banker}-${bank.realm} has no faction or no items`);
   }
-  return { banker, snapshot: typeof data.snapshot === 'string' ? data.snapshot : null };
+  const free = banker.free ?? null;
+  if (free !== null && !freeMatches(free)) {
+    throw new BuildError(`${path}: free is not a count per place`);
+  }
+  for (const item of banker.items) {
+    const stacks = item?.stacks ?? null;
+    if (stacks !== null && !stacksMatch(stacks, item.where)) {
+      throw new BuildError(`${path}: item ${item.id}: stacks do not match where`);
+    }
+  }
+  return {
+    banker,
+    snapshot: typeof data.snapshot === 'string' ? data.snapshot : null,
+    emptySlots: countFree(free),
+  };
 }

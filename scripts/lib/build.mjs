@@ -14,8 +14,7 @@
 // limitations under the License.
 
 /**
- * One build: read the snapshot, price its stock, write the site (SPEC K2,
- * K3, K5, K7, K17).
+ * One build: read the snapshot, price its stock, write the site.
  *
  * @module build/build
  */
@@ -141,7 +140,7 @@ async function fetchIcon(transport, region, icon) {
  */
 export async function runBuild(options, deps) {
   const bank = await readConfig(options.config);
-  const { banker, snapshot } = await readInventory(options.inventory, bank);
+  const { banker, snapshot, emptySlots } = await readInventory(options.inventory, bank);
   await assertReplaceable(options.out);
   const transport =
     options.fixtures === null
@@ -193,6 +192,8 @@ export async function runBuild(options, deps) {
     city: bank.city,
     snapshot,
     coin: typeof banker.money === 'number' ? banker.money : null,
+    // Left out, not null, when unknown: format 1 readers never saw the key.
+    ...(emptySlots === null ? {} : { emptySlots }),
     prices: { region: bank.region, ruleset: bank.ruleset, set, faction, house, scan: prices.scan },
     items,
   };

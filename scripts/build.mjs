@@ -14,7 +14,7 @@
 // limitations under the License.
 
 /**
- * `npm run build`: build the site from the lagerbuch snapshot (SPEC K17).
+ * `npm run build`: build the site from the lagerbuch snapshot.
  * `node scripts/build.mjs [--inventory FILE] [--config FILE] [--fixtures DIR]
  * [--out DIR] [--cache DIR]`.
  *

@@ -14,7 +14,7 @@
 // limitations under the License.
 
 /**
- * @file Unit tests of the page texts and the choice of language (SPEC K6, K8).
+ * @file Unit tests of the page texts and the choice of language.
  */
 
 import assert from 'node:assert/strict';
@@ -43,7 +43,7 @@ test('both languages have the same keys', () => {
   assert.deepEqual(Object.keys(STR.de.cats), Object.keys(STR.en.cats));
 });
 
-test('English texts of the header, tiles and footer (ACCEPTANCE D1)', () => {
+test('English texts of the header, tiles and footer', () => {
   const s = STR.en;
   assert.equal(s.eyebrow('Horde', 'RP ruleset'), 'Temporary guild bank · Horde · RP ruleset');
   assert.equal(
@@ -75,7 +75,7 @@ test('English texts of the header, tiles and footer (ACCEPTANCE D1)', () => {
   );
 });
 
-test('German texts of the header, tiles and footer (ACCEPTANCE D8)', () => {
+test('German texts of the header, tiles and footer', () => {
   const s = STR.de;
   assert.equal(s.eyebrow('Horde', 'RP-Regelwerk'), 'Vorläufige Gildenbank · Horde · RP-Regelwerk');
   assert.equal(
@@ -106,7 +106,7 @@ test('German texts of the header, tiles and footer (ACCEPTANCE D8)', () => {
   );
 });
 
-test('type labels follow SPEC K8 in both languages', () => {
+test('type labels name the ten types in both languages', () => {
   assert.deepEqual(Object.values(STR.en.cats), [
     'All',
     'Cloth',
@@ -133,6 +133,47 @@ test('type labels follow SPEC K8 in both languages', () => {
     'Ausrüstung',
     'Sonstiges',
   ]);
+});
+
+test('RD3 the texts of search, menus, free slots and the pinned item in both languages', () => {
+  const { en, de } = STR;
+  assert.equal(en.search, 'Search: name, type, quality');
+  assert.equal(de.search, 'Suche: Name, Art, Qualität');
+  assert.equal(en.searchShort, 'Search');
+  assert.equal(de.searchShort, 'Suchen');
+  assert.equal(en.searchAria, 'Search items by English or German name, type, quality or item ID');
+  assert.equal(
+    de.searchAria,
+    'Gegenstände nach deutschem oder englischem Namen, Art, Qualität oder Gegenstands-ID suchen',
+  );
+  assert.equal(en.clear, 'Clear the search');
+  assert.equal(de.clear, 'Suche leeren');
+  assert.equal(en.hits(9, 55), '9 of 55');
+  assert.equal(de.hits(9, 55), '9 von 55');
+  assert.equal(en.match(9, 55), '9 of 55 match');
+  assert.equal(en.match(1, 55), '1 of 55 matches');
+  assert.equal(de.match(9, 55), '9 von 55 passen');
+  assert.equal(de.match(1, 55), '1 von 55 passt');
+  assert.equal(en.noHits, 'Nothing in the vault matches.');
+  assert.equal(de.noHits, 'Nichts im Tresor passt dazu.');
+  assert.equal(en.allTypes, 'All types');
+  assert.equal(de.allTypes, 'Alle Arten');
+  assert.equal(en.sortBtn('Value'), 'Sort: Value');
+  assert.equal(de.sortBtn('Wert'), 'Sortierung: Wert');
+  assert.equal(en.inStock(3), '3 in stock');
+  assert.equal(de.inStock(3), '3 auf Lager');
+  assert.equal(en.eachLc, 'each');
+  assert.equal(de.eachLc, 'je Stück');
+  assert.equal(en.free(34), '34 slots free');
+  assert.equal(en.free(1), '1 slot free');
+  assert.equal(de.free(34), '34 Plätze frei');
+  assert.equal(de.free(1), '1 Platz frei');
+  assert.equal(en.itemsLine(55), '55 items');
+  assert.equal(en.itemsLine(1), '1 item');
+  assert.equal(de.itemsLine(55), '55 Gegenstände');
+  assert.equal(de.itemsLine(1), '1 Gegenstand');
+  assert.equal(en.release, 'Release the item');
+  assert.equal(de.release, 'Gegenstand lösen');
 });
 
 test('no text speaks of stacks, samples or an upload page', () => {

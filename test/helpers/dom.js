@@ -21,7 +21,7 @@
 
 import { readFileSync } from 'node:fs';
 
-/** The 12-item stock of the acceptance fixture (ACCEPTANCE, Setup). */
+/** The 12-item stock a build of the acceptance fixture writes. */
 export const STOCK_TEXT = readFileSync(new URL('./stock.json', import.meta.url), 'utf8');
 
 /**
@@ -31,6 +31,31 @@ export const STOCK_TEXT = readFileSync(new URL('./stock.json', import.meta.url),
  */
 export function fixtureStock() {
   return JSON.parse(STOCK_TEXT);
+}
+
+/**
+ * An event as listeners see it: its type and target, and the calls that
+ * cancel its default or stop it from bubbling, which it records.
+ *
+ * @param {string} type Event type.
+ * @param {unknown} target The element it happened to.
+ * @param {object} init Extra fields, such as `key`.
+ * @returns {any} The event.
+ */
+export function fakeEvent(type, target, init) {
+  return {
+    type,
+    target,
+    defaultPrevented: false,
+    propagationStopped: false,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+    stopPropagation() {
+      this.propagationStopped = true;
+    },
+    ...init,
+  };
 }
 
 /** One element of the fake tree; text children are plain strings. */
@@ -57,6 +82,14 @@ export class FakeElement {
     this.hidden = false;
     this.value = '';
     this.lang = '';
+    /** @type {Record<string, string>} Inline style as the CSSOM sets it. */
+    this.style = {};
+    /** The box `getBoundingClientRect` reports; tests set it. */
+    this.rect = { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
+    this.offsetWidth = 0;
+    this.offsetHeight = 0;
+    /** Whether focus on this element counts as keyboard focus (`:focus-visible`). */
+    this.focusVisible = false;
     const classes = new Set();
     this.classes = classes;
     this.classList = {
@@ -113,6 +146,30 @@ export class FakeElement {
   getAttribute(name) {
     if (name === 'class') return this.className;
     return this.attributes.get(name) ?? null;
+  }
+
+  /** @param {string} name Attribute name. */
+  removeAttribute(name) {
+    if (name === 'class') this.classes.clear();
+    this.attributes.delete(name);
+  }
+
+  /** @returns {object} The box the test set in `rect`. */
+  getBoundingClientRect() {
+    return this.rect;
+  }
+
+  /**
+   * Whether the element matches a selector; the fakes know `:focus-visible`.
+   *
+   * @param {string} selector The selector.
+   * @returns {boolean} The answer.
+   */
+  matches(selector) {
+    if (selector !== ':focus-visible') {
+      throw new Error(`the fakes cannot match ${selector}`);
+    }
+    return this.focusVisible && this.ownerDocument.activeElement === this;
   }
 
   /** @returns {FakeElement[]} The element children. */
@@ -187,10 +244,12 @@ export class FakeElement {
    *
    * @param {string} type Event type.
    * @param {object} [init] Extra event fields, such as `key`.
+   * @returns {any} The event, to check what the listeners did with it.
    */
   dispatch(type, init = {}) {
-    const event = { type, target: this, ...init };
+    const event = fakeEvent(type, this, init);
     for (const fn of this.listeners.get(type) ?? []) fn(event);
+    return event;
   }
 
   /** Click the element. */
@@ -322,14 +381,17 @@ export class FakeDocument {
   }
 
   /**
-   * Call the document's listeners of an event type.
+   * Call the document's listeners of an event type, as an event of the
+   * focused element that bubbled up.
    *
    * @param {string} type Event type.
    * @param {object} [init] Extra event fields, such as `key`.
+   * @returns {any} The event.
    */
   dispatch(type, init = {}) {
-    const event = { type, target: this.activeElement, ...init };
+    const event = fakeEvent(type, this.activeElement, init);
     for (const fn of this.listeners.get(type) ?? []) fn(event);
+    return event;
   }
 }
 
@@ -365,19 +427,36 @@ export class FakeStorage {
  * @param {number} [options.status] HTTP status of the stock.
  * @param {string[]} [options.languages] Browser languages.
  * @param {FakeStorage | null} [options.storage] Storage; a fresh one when left out.
- * @returns {{ window: any, document: FakeDocument, storage: FakeStorage | null, requests: string[] }}
- *   The window, its document and storage, and the addresses it fetched.
+ * @param {boolean} [options.wide] Whether the wide layout's media query matches; it does when left out.
+ * @returns {{ window: any, document: FakeDocument, storage: FakeStorage | null, requests: string[], layout: { wide: boolean, listeners: (() => void)[] } }}
+ *   The window, its document and storage, the addresses it fetched, and its layout.
  */
 export function fakeWindow(options = {}) {
   const document = new FakeDocument();
   const storage = options.storage === undefined ? new FakeStorage() : options.storage;
   /** @type {string[]} */
   const requests = [];
+  /** The layout the media query reports, and who listens to it; tests flip `wide`. */
+  const layout = { wide: options.wide ?? true, listeners: /** @type {(() => void)[]} */ ([]) };
   const status = options.status ?? 200;
   const body = options.stock ?? fixtureStock();
   const window = {
     document,
     localStorage: storage,
+    innerWidth: 1440,
+    innerHeight: 900,
+    scrollX: 0,
+    scrollY: 0,
+    /** @param {string} query A media query. */
+    matchMedia: (query) => ({
+      media: query,
+      matches: layout.wide,
+      /**
+       * @param {string} _type Event type, `change`.
+       * @param {() => void} listener The listener.
+       */
+      addEventListener: (_type, listener) => layout.listeners.push(listener),
+    }),
     navigator: { languages: options.languages ?? ['en-US'], language: 'en-US' },
     /** @param {string} url Address. */
     fetch: async (url) => {
@@ -385,5 +464,5 @@ export function fakeWindow(options = {}) {
       return { ok: status === 200, status, json: async () => body };
     },
   };
-  return { window, document, storage, requests };
+  return { window, document, storage, requests, layout };
 }

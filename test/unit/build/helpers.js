@@ -31,6 +31,9 @@ export const FIXTURE = fileURLToPath(new URL('../../fixtures/acceptance', import
 /** The fixture's snapshot. */
 export const FIXTURE_INVENTORY = join(FIXTURE, 'inventory.json');
 
+/** The fixture's snapshot with empty slots and stacks. */
+export const SLOTS_INVENTORY = join(FIXTURE, 'inventory-slots.json');
+
 /** The real snapshot of 2026-12-11. */
 export const REAL_INVENTORY = fileURLToPath(
   new URL('../../fixtures/real-2026-12-11/inventory.json', import.meta.url),
@@ -58,6 +61,11 @@ export async function readJson(path) {
 /** The expected stock.json of the fixture. */
 export const EXPECTED = await readJson(
   fileURLToPath(new URL('../../fixtures/expected-stock.json', import.meta.url)),
+);
+
+/** The expected stock.json of the snapshot with empty slots and stacks. */
+export const EXPECTED_SLOTS = await readJson(
+  fileURLToPath(new URL('../../fixtures/expected-stock-slots.json', import.meta.url)),
 );
 
 /** The expected stock.json of the real snapshot. */

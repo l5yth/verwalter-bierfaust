@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { typeOf } from '../../../scripts/lib/types.mjs';
 import { readJson } from './helpers.js';
 
-/** ACCEPTANCE C8: class, subclass, icon, type. */
+/** The cases of the type rules: class, subclass, icon, type. */
 const TABLE = [
   [7, 5, 'inv_fabric_linen_01', 'cloth'],
   [7, 6, 'inv_misc_leatherscrap_03', 'leather'],

@@ -22,12 +22,14 @@ import {
   CONFIG,
   EXPECTED,
   EXPECTED_REAL,
+  EXPECTED_SLOTS,
   FIXTURE,
   FIXTURE_INVENTORY,
   fixtureFetch,
   options,
   REAL_INVENTORY,
   readJson,
+  SLOTS_INVENTORY,
   SRC,
   tempDir,
   testDeps,
@@ -108,6 +110,46 @@ describe('build', () => {
     assert.equal(await main(argv(FIXTURE, join(dir, 'c3'), path), deps), 1);
     assert.deepEqual(err, [`build: ${path} is not JSON`]);
     assert.equal(await exists(join(dir, 'c3')), false);
+  });
+
+  test('RC1 empty slots and stacks pass through into stock.json', async () => {
+    const { deps } = testDeps();
+    const result = await runBuild(
+      options(dir, { out: join(dir, 'rc1'), inventory: SLOTS_INVENTORY }),
+      deps,
+    );
+    assert.deepEqual(result, { items: 12, requests: 37 });
+    const stock = await readJson(join(dir, 'rc1', 'data', 'stock.json'));
+    assert.deepStrictEqual(stock, EXPECTED_SLOTS);
+    assert.equal(stock.emptySlots, 34);
+    const linenBag = stock.items.find((/** @type {any} */ item) => item.id === 4238);
+    assert.deepEqual(linenBag.stacks, { bank: [1] });
+    assert.equal(
+      stock.items.filter((/** @type {any} */ item) => 'stacks' in item).length,
+      4,
+      'only the four stock items with stacks carry them',
+    );
+  });
+
+  test('RC2 a free of unknown places adds nothing to stock.json', async () => {
+    const snapshot = await readJson(FIXTURE_INVENTORY);
+    snapshot.characters[0].free = { bags: null, bank: null, void: null };
+    const path = join(dir, 'nullslots.json');
+    await writeFile(path, JSON.stringify(snapshot));
+    const { deps } = testDeps();
+    await runBuild(options(dir, { out: join(dir, 'rc2'), inventory: path }), deps);
+    assert.deepStrictEqual(await readJson(join(dir, 'rc2', 'data', 'stock.json')), EXPECTED);
+  });
+
+  test('RC3 refused empty slots or stacks write nothing', async () => {
+    const snapshot = await readJson(FIXTURE_INVENTORY);
+    snapshot.characters[0].items[0].stacks = { bank: [20, 20] };
+    const path = join(dir, 'stacksum.json');
+    await writeFile(path, JSON.stringify(snapshot));
+    const { deps, err } = testDeps();
+    assert.equal(await main(argv(FIXTURE, join(dir, 'rc3'), path), deps), 1);
+    assert.deepEqual(err, [`build: ${path}: item 2770: stacks do not match where`]);
+    assert.equal(await exists(join(dir, 'rc3')), false);
   });
 
   test('C4 a missing house list, item list or rp set fails the build', async () => {
