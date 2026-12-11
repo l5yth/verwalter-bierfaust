@@ -28,6 +28,7 @@ export class BuildError extends Error {
    */
   constructor(message) {
     super(message);
+    /** The class name, shown when the error is printed. */
     this.name = 'BuildError';
   }
 }
@@ -39,6 +40,7 @@ export class UsageError extends Error {
    */
   constructor(message) {
     super(message);
+    /** The class name, shown when the error is printed. */
     this.name = 'UsageError';
   }
 }

@@ -53,7 +53,11 @@ export function typeOf(cls, sub, icon) {
   if (trade && sub === 7) {
     return 'ore';
   }
-  if (cls === 3 || (trade && sub === 4) || (trade && sub === 11 && name.startsWith('inv_misc_gem_'))) {
+  if (
+    cls === 3 ||
+    (trade && sub === 4) ||
+    (trade && sub === 11 && name.startsWith('inv_misc_gem_'))
+  ) {
     return 'gem';
   }
   if (trade && sub === 12) {
