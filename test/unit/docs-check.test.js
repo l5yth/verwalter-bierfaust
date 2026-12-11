@@ -101,12 +101,25 @@ describe('docs check', () => {
       { kind: 'member', longname: 'c~d', scope: 'inner', undocumented: true, meta: at('x.js', 5) },
       {
         kind: 'function',
+        longname: 'module:i18n~EN.title',
+        scope: 'static',
+        undocumented: true,
+        meta: at('x.js', 8),
+      },
+      {
+        kind: 'function',
         longname: '<anonymous>~cb',
         scope: 'static',
         undocumented: true,
         meta: at('x.js', 6),
       },
-      { kind: 'member', longname: 'T.key', scope: 'static', undocumented: true, meta: at('x.js', 7) },
+      {
+        kind: 'member',
+        longname: 'T.key',
+        scope: 'static',
+        undocumented: true,
+        meta: at('x.js', 7),
+      },
       { kind: 'package', longname: 'package:undefined', undocumented: true },
       { kind: 'class', longname: 'K', scope: 'global', meta: at('x.js', 20) },
       {
@@ -149,7 +162,11 @@ describe('docs check', () => {
   it('A4 findMissingModules names every file without a module doclet', () => {
     const doclets = [
       { kind: 'module', longname: 'module:a', meta: { path: '/repo/src/js', filename: 'a.js' } },
-      { kind: 'function', longname: 'module:a.f', meta: { path: '/repo/src/js', filename: 'a.js' } },
+      {
+        kind: 'function',
+        longname: 'module:a.f',
+        meta: { path: '/repo/src/js', filename: 'a.js' },
+      },
       { kind: 'function', longname: 'f', meta: { path: '/repo/src/js', filename: 'nomodule.js' } },
       { kind: 'constant', longname: 'k', meta: { path: '/repo/scripts', filename: 'b.mjs' } },
       { kind: 'package', longname: 'package:undefined' },
@@ -186,22 +203,21 @@ describe('docs check', () => {
     ]);
     const { lines, log } = collect();
     assert.equal(runDocsCheck({ toolsDir: 'tools', spawn, log, root: '/r' }), 1);
-    assert.deepEqual(lines, [
-      'missing docs: src/js/nomodule.js no @module tag',
-      'undocumented: 1',
-    ]);
+    assert.deepEqual(lines, ['missing docs: src/js/nomodule.js no @module tag', 'undocumented: 1']);
   });
 
-  it('A4 runDocsCheck fails and names every undocumented symbol', () => {
+  it('A4 runDocsCheck fails and names every undocumented symbol once', () => {
+    const bare = {
+      kind: 'function',
+      longname: 'module:probe2.bare',
+      undocumented: true,
+      scope: 'static',
+      meta: { path: '/r', filename: 'probe2.js', lineno: 3 },
+    };
     const doclets = [
       { kind: 'module', longname: 'module:probe2', meta: { path: '/r', filename: 'probe2.js' } },
-      {
-        kind: 'function',
-        longname: 'module:probe2.bare',
-        undocumented: true,
-        scope: 'static',
-        meta: { path: '/r', filename: 'probe2.js', lineno: 3 },
-      },
+      bare,
+      { ...bare },
     ];
     const { spawn } = fakeSpawn([
       { status: 0, stdout: JSON.stringify(doclets), stderr: '' },

@@ -92,7 +92,9 @@ const DOCUMENTED_KINDS = new Set(['function', 'class', 'typedef', 'constant', 'n
  * (JSDoc reports them as members with a computed name) are not API. Neither is
  * the binding of a `for...of` at module level, which JSDoc, having no block
  * scope, reports as a global constant: it is told apart by having no
- * initializer, which no other `const` can lack.
+ * initializer, which no other `const` can lack. Nor are the members of a
+ * module-private symbol, such as the entries of a string table or the
+ * handlers of a local object: JSDoc writes `~` into their names.
  *
  * @param {Doclet} doclet A doclet.
  * @returns {boolean} `true` when the symbol must be documented.
@@ -101,6 +103,7 @@ function needsDocs(doclet) {
   const loopBinding = doclet.kind === 'constant' && doclet.meta?.code?.type === undefined;
   return (
     doclet.scope !== 'inner' &&
+    !doclet.longname.includes('~') &&
     !loopBinding &&
     !doclet.longname.includes('<anonymous>') &&
     !doclet.longname.includes('[') &&
@@ -115,7 +118,8 @@ function needsDocs(doclet) {
  * with its class's name for a constructor, carries a comment.
  *
  * @param {Doclet[]} doclets Output of `jsdoc -X`.
- * @returns {string[]} One `file:line kind name` line per undocumented symbol.
+ * @returns {string[]} One `file:line kind name` line per undocumented symbol; JSDoc's
+ *   undocumented twins of one symbol give one line.
  */
 export function findUndocumented(doclets) {
   const fileOf = (/** @type {Doclet} */ doclet) =>
@@ -125,7 +129,7 @@ export function findUndocumented(doclets) {
       .filter((doclet) => doclet.undocumented !== true)
       .map((doclet) => `${fileOf(doclet)}:${doclet.longname}`),
   );
-  return doclets
+  const lines = doclets
     .filter((doclet) => {
       if (doclet.undocumented !== true || !needsDocs(doclet)) {
         return false;
@@ -138,6 +142,7 @@ export function findUndocumented(doclets) {
       (doclet) =>
         `${doclet.meta?.filename ?? '?'}:${doclet.meta?.lineno ?? 0} ${doclet.kind} ${doclet.longname}`,
     );
+  return [...new Set(lines)];
 }
 
 /**

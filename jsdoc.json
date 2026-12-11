@@ -4,6 +4,7 @@
     "includePattern": ".+\\.m?js$",
     "excludePattern": "(^|/)node_modules/"
   },
+  "plugins": ["./scripts/jsdoc-types.mjs"],
   "sourceType": "module",
   "opts": {
     "recurse": true,

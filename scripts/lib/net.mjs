@@ -305,7 +305,10 @@ export async function writeCacheEntry(dir, key, answer, nowMs) {
   if (answer.status === 200) {
     await writeFile(join(dir, `${key}.body`), answer.body);
   }
-  await writeFile(join(dir, `${key}.json`), `${JSON.stringify({ t: nowMs, status: answer.status })}\n`);
+  await writeFile(
+    join(dir, `${key}.json`),
+    `${JSON.stringify({ t: nowMs, status: answer.status })}\n`,
+  );
 }
 
 /**
