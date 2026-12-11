@@ -1,0 +1,29 @@
+{
+  "name": "verwalter-bierfaust",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stock and value of the guild bank of Zum Goldenen Hahn, kept by Verwalter Bierfaust.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit -p jsconfig.json",
+    "docs:check": "node scripts/docs-check.mjs",
+    "test": "node --test \"test/unit/**/*.test.js\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-include=\"src/**\" --test-coverage-include=\"scripts/**\" \"test/unit/**/*.test.js\"",
+    "test:e2e": "node --test --test-concurrency=1 \"test/e2e/**/*.test.js\"",
+    "check": "npm run lint && npm run typecheck && npm run docs:check && npm run test:coverage && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "24.19.5",
+    "jsdoc": "4.0.5",
+    "typescript": "7.0.2"
+  }
+}

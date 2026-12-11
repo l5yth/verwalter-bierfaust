@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026-2027 l5yth
+# SPDX-License-Identifier: Apache-2.0
+
+node_modules/
+_site/
+.cache/
+docs-out/

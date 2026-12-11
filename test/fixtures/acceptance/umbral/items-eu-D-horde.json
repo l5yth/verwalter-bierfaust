@@ -1,0 +1,14 @@
+{"region":"eu","set":"D","label":"Roleplay","faction":"horde","house":120,"ts":1796986800,"scanned":1796989026,"ref_ts":1796907600,"tsm_ts":1796864823,"credit":"Data by Umbral Market","home":"https://umbralmarket.com/forever","attribution":"Required: wherever these prices are shown, show a visible link \"Data by Umbral Market\" to https://umbralmarket.com/forever (HTML: <a href=\"https://umbralmarket.com/forever\">Data by Umbral Market</a>). Free to use on that condition.","terms":"https://umbralmarket.com/forever/developers#terms","item_url":"https://umbralmarket.com/forever/item/{id}","fields":["id","bkey","sfx","name","q","icon","cls","sub","ilvl","req","minp","mkt","med","qty","n","chg24","inv","sold_per_day","sale_rate","avg_sale"],"rows":[
+[774,"","","Malachite",2,"inv_misc_gem_emerald_03",7,11,0,0,16,16,16,10,2,0,0,1.5,0.5,16],
+[1179,"","","Ice Cold Milk",1,"inv_drink_milk_01",0,5,0,0,21,21,21,10,2,0,0,1.5,0.5,21],
+[2318,"","","Light Leather",1,"inv_misc_leatherscrap_03",7,6,0,0,45,45,45,10,2,0,0,1.5,0.5,45],
+[2589,"","","Linen Cloth",1,"inv_fabric_linen_01",7,5,0,0,30,30,30,10,2,0,0,1.5,0.5,30],
+[2770,"","","Copper Ore",1,"inv_ore_copper_01",7,7,0,0,140,140,140,10,2,0,0,1.5,0.5,140],
+[6522,"","","Deviate Fish",1,"inv_misc_monsterhead_01",0,5,0,0,250,250,250,10,2,0,0,1.5,0.5,250],
+[11084,"","","Large Glimmering Shard",3,"inv_enchant_shardglimmeringlarge",7,12,0,0,11325,11325,11325,10,2,0,0,1.5,0.5,11325],
+[12359,"","","Thorium Bar",1,"inv_ingot_thorium",7,7,0,0,500,500,500,10,2,0,0,1.5,0.5,500],
+[248704,"","","Waylaid Crate: Apprentice Parts",2,"inv_crate_07",0,8,0,0,1492,1492,1492,10,2,0,0,1.5,0.5,1492],
+[249399,"","","Frilled Lichen",2,"inv_misc_food_109_honeylichen",7,9,0,0,1998,1998,1998,10,2,0,0,1.5,0.5,1998],
+[286979,"1:123","of the Bear","Rotmender's Gloves",3,"inv_gauntlets_22",4,1,0,0,9999,9999,9999,10,2,0,0,1.5,0.5,9999],
+[286979,"","","Rotmender's Gloves",3,"inv_gauntlets_22",4,1,0,0,4000,4000,4000,10,2,0,0,1.5,0.5,4000]
+]}
