@@ -32,7 +32,7 @@ import {
   press,
   qualityClass,
   setText,
-  UMBRAL,
+  umbralUrl,
   wowheadUrl,
 } from './dom.js';
 import { formatTime, full, short, times } from './format.js';
@@ -43,6 +43,7 @@ import {
   nameOf,
   partition,
   placeLine,
+  textOf,
   totals,
   typeRows,
   unitPrice,
@@ -54,6 +55,7 @@ import { qualityIndex } from './search.js';
  * @typedef {import('./i18n.js').Strings} Strings
  * @typedef {import('./model.js').Item} Item
  * @typedef {import('./model.js').Partition} Partition
+ * @typedef {import('./model.js').Prices} Prices
  * @typedef {import('./model.js').State} State
  * @typedef {import('./model.js').Stock} Stock
  * @typedef {import('./model.js').Tile} Tile
@@ -107,6 +109,20 @@ export function subLine(item, lang, s) {
     parts.push(other);
   }
   return parts.join(' · ');
+}
+
+/**
+ * A pinned item's own text in one row; the vault head cuts it where the room
+ * ends. The entries of a list lose their dash, as a dot parts them here.
+ *
+ * @param {Item} item The item.
+ * @param {string} lang `en` or `de`.
+ * @returns {string} The row, as in `Requires Level 5 · Use: Restores 58 health`.
+ */
+function textRow(item, lang) {
+  return textOf(item, lang)
+    .map((line) => line.replace(/^- /, ''))
+    .join(' · ');
 }
 
 /**
@@ -168,8 +184,10 @@ function renderHeadLine(doc, stock, state, s) {
   const name = byId(doc, 'pin-name');
   name.textContent = nameOf(item, state.lang);
   name.setAttribute('class', `pin-name ${qualityClass(item.quality)}`);
-  outbound(name, `${UMBRAL}/item/${item.id}`);
+  const umbral = umbralUrl(item.id, state.lang, stock.prices);
+  outbound(name, umbral);
   setText(doc, 'pin-sub', subLine(item, state.lang, s));
+  setText(doc, 'pin-text', textRow(item, state.lang));
   setText(doc, 'pin-count', String(item.count));
   const place = placeLine(item, s.loc);
   setText(doc, 'pin-place', place === '' ? '' : ` · ${place}`);
@@ -179,6 +197,7 @@ function renderHeadLine(doc, stock, state, s) {
     byId(doc, `pin-${basis}`).classList.toggle('chosen', state.basis === basis);
   }
   outbound(byId(doc, 'pin-wowhead'), wowheadUrl(item.id, state.lang));
+  outbound(byId(doc, 'pin-umbral'), umbral);
 }
 
 /**
@@ -327,12 +346,13 @@ function freeTile(doc) {
  *
  * @param {Document} doc The document.
  * @param {Item} item The item.
+ * @param {Prices} prices Where the auction prices come from; the name links there.
  * @param {State} state The visitor's choices.
  * @param {Strings} s The texts.
  * @param {VaultHandlers} on What the row calls when chosen.
  * @returns {HTMLElement} The row.
  */
-function listRow(doc, item, state, s, on) {
+function listRow(doc, item, prices, state, s, on) {
   const chosen = state.selected === item.id;
   const row = el(doc, 'tr', chosen ? 'chosen' : '');
   row.dataset.id = String(item.id);
@@ -344,7 +364,7 @@ function listRow(doc, item, state, s, on) {
   const head = el(doc, 'th');
   head.setAttribute('scope', 'row');
   const link = el(doc, 'a', `name ${qualityClass(item.quality)}`, nameOf(item, state.lang));
-  outbound(link, `${UMBRAL}/item/${item.id}`);
+  outbound(link, umbralUrl(item.id, state.lang, prices));
   // Following the link opens the item's page; it does not pin the row.
   link.addEventListener('click', (event) => event.stopPropagation());
   const wrap = el(doc, 'div', 'name-cell');
@@ -391,7 +411,9 @@ function renderList(doc, stock, matches, state, s, on) {
     }),
   );
   byId(doc, 'list-body').replaceChildren(
-    ...(state.view === 'list' ? rows.map((item) => listRow(doc, item, state, s, on)) : []),
+    ...(state.view === 'list'
+      ? rows.map((item) => listRow(doc, item, stock.prices, state, s, on))
+      : []),
   );
   const sums = totals(matches);
   byId(doc, 'list-sums').replaceChildren(

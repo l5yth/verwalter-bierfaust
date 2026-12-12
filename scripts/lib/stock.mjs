@@ -59,6 +59,15 @@
  * @property {string | null} icon `icons/<icon>.jpg`, or `null`.
  * @property {number | null} auction Market value per unit in copper, or `null`.
  * @property {number | null} vendor Sell price per unit in copper, or `null`.
+ * @property {ItemText} [text] The item's own text; absent when Umbral has none.
+ */
+
+/**
+ * The lines of an item's tooltip per language, as in `6 Slot Bag`.
+ *
+ * @typedef {object} ItemText
+ * @property {string[]} en The English lines, never empty.
+ * @property {string[]} de The German lines, never empty.
  */
 
 /**
@@ -94,6 +103,22 @@ export function holdings(items) {
 }
 
 /**
+ * The text of an item. A language without lines takes the other's: a member
+ * reads `6 Slot Quiver` on the German page rather than nothing.
+ *
+ * @param {TooltipPair} tips The item's tooltips.
+ * @returns {ItemText | null} The text, or `null` without lines in either language.
+ */
+function textOf(tips) {
+  const en = tips.en?.text ?? [];
+  const de = tips.de?.text ?? [];
+  if (en.length === 0 && de.length === 0) {
+    return null;
+  }
+  return { en: en.length === 0 ? de : en, de: de.length === 0 ? en : de };
+}
+
+/**
  * One `stock.json` item. Names fall back to the lagerbuch name; type, icon and
  * vendor price come from the English tooltip.
  *
@@ -105,6 +130,7 @@ export function holdings(items) {
  */
 export function stockItem({ item, count, where, stacks }, tips, icons, auction) {
   const icon = tips.en?.icon ?? null;
+  const text = textOf(tips);
   return {
     id: item.id,
     name: { en: tips.en?.name ?? item.name, de: tips.de?.name ?? item.name },
@@ -116,5 +142,6 @@ export function stockItem({ item, count, where, stacks }, tips, icons, auction) 
     icon: icon !== null && icons.has(icon) ? `icons/${icon}.jpg` : null,
     auction: auction.get(item.id) ?? null,
     vendor: tips.en?.vendor ?? null,
+    ...(text === null ? {} : { text }),
   };
 }

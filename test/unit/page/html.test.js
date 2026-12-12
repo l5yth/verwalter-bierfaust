@@ -51,6 +51,7 @@ test('D12 markup and style sheet name no other origin but the outbound links', (
   const urls = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
   const remote = urls.filter((u) => /^[a-z]+:/i.test(u));
   assert.deepEqual([...new Set(remote)].sort(), [
+    'https://github.com/l5yth/verwalter-bierfaust',
     'https://umbralmarket.com/forever',
     'https://www.wowhead.com/forever',
   ]);
@@ -95,11 +96,13 @@ test('the contract elements of the page exist', () => {
     'snapshot',
     'pin-name',
     'pin-sub',
+    'pin-text',
     'pin-count',
     'pin-place',
     'pin-auction',
     'pin-vendor',
     'pin-wowhead',
+    'pin-umbral',
     'pin-release',
     'search',
     'search-count',
@@ -117,11 +120,14 @@ test('the contract elements of the page exist', () => {
     'empty',
     'panel',
     'panel-name',
+    'panel-text',
     'panel-wowhead',
+    'panel-umbral',
     'panel-close',
     'footer-prices',
     'umbral-link',
     'footer-sources',
+    'repo-link',
   ]) {
     assert.ok(ids.has(id), id);
   }

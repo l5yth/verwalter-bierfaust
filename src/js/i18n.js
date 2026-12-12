@@ -84,6 +84,7 @@ export const STORAGE_KEY = 'verwalter-bierfaust.lang';
  * @property {string} total Total column.
  * @property {string} na Text for no price.
  * @property {string} wowhead Wowhead link.
+ * @property {string} umbralOpen Link to the item's Umbral Market page.
  * @property {string} close Close button.
  * @property {string} release Accessible name of the button that releases the pinned item.
  * @property {string} noHits Text when nothing matches.
@@ -92,8 +93,9 @@ export const STORAGE_KEY = 'verwalter-bierfaust.lang';
  * @property {(shown: number, all: number) => string} shown Rows shown out of all.
  * @property {string} showAll Show all button.
  * @property {(faction: string, region: string, ruleset: string, time: string) => string} srcAh Auction source line.
- * @property {(time: string) => string} srcVendor Vendor source line.
+ * @property {(time: string) => string} srcVendor Vendor source line; it names lagerbuch once.
  * @property {string} umbral Text of the Umbral Market link.
+ * @property {string} repo Text of the link to the page's own repository.
  * @property {string} loading Text while the stock loads.
  * @property {string} failed Text when the stock does not load.
  */
@@ -176,6 +178,7 @@ const EN = {
   total: 'Total',
   na: 'n/a',
   wowhead: 'Open on Wowhead',
+  umbralOpen: 'Open on Umbral Market',
   close: 'Close',
   release: 'Release the item',
   noHits: 'Nothing in the vault matches.',
@@ -188,6 +191,7 @@ const EN = {
   srcVendor: (time) =>
     `Vendor prices: Umbral Market item data. Counts and coin: lagerbuch snapshot of ${time}.`,
   umbral: 'Data by Umbral Market',
+  repo: 'This page on GitHub',
   loading: 'Opening the vault.',
   failed: 'The stock could not be loaded.',
 };
@@ -272,6 +276,7 @@ const DE = {
   total: 'Gesamt',
   na: 'k. A.',
   wowhead: 'Auf Wowhead öffnen',
+  umbralOpen: 'Auf Umbral Market öffnen',
   close: 'Schließen',
   release: 'Gegenstand lösen',
   noHits: 'Nichts im Tresor passt dazu.',
@@ -292,6 +297,7 @@ const DE = {
   srcVendor: (time) =>
     `Händlerpreise: Gegenstandsdaten von Umbral Market. Anzahl und Münzen: lagerbuch-Stand vom ${time}.`,
   umbral: 'Daten von Umbral Market',
+  repo: 'Diese Seite auf GitHub',
   loading: 'Der Tresor wird geöffnet.',
   failed: 'Der Bestand konnte nicht geladen werden.',
 };

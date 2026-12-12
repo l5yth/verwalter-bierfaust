@@ -21,6 +21,7 @@
  */
 
 import { BuildError } from './errors.mjs';
+import { tooltipText } from './text.mjs';
 import { typeOf } from './types.mjs';
 
 /**
@@ -55,6 +56,7 @@ import { typeOf } from './types.mjs';
  * @property {string | null} icon Icon name, or `null` without a usable one.
  * @property {string} type Type key, one of the ten types.
  * @property {number | null} vendor Sell price in copper, or `null` without one.
+ * @property {string[]} text The item's own text, one entry per line; empty without one.
  */
 
 /** Base URL of the Umbral Market API. */
@@ -214,7 +216,7 @@ export function readItems(url, data) {
 }
 
 /**
- * Read a tooltip: name, icon, type and vendor price.
+ * Read a tooltip: name, icon, type, vendor price and text.
  *
  * @param {string} url Where the answer came from.
  * @param {any} data The parsed answer.
@@ -235,5 +237,6 @@ export function readTooltip(url, data) {
     icon: rawIcon !== null && ICON_NAME.test(rawIcon) ? rawIcon : null,
     type: typeOf(meta.cls, meta.sub, rawIcon),
     vendor: money === undefined ? null : money.m,
+    text: tooltipText(data),
   };
 }

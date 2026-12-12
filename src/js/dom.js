@@ -29,13 +29,14 @@ import { qualityIndex } from './search.js';
 /**
  * @typedef {import('./i18n.js').Strings} Strings
  * @typedef {import('./model.js').Item} Item
+ * @typedef {import('./model.js').Prices} Prices
  */
 
 /** Namespace of SVG elements. */
 const SVG = 'http://www.w3.org/2000/svg';
 
-/** Umbral Market, the source of the prices; item names link to its pages. */
-export const UMBRAL = 'https://umbralmarket.com/forever';
+/** Umbral Market, the source of the prices; items link to its pages. */
+const UMBRAL = 'https://umbralmarket.com/forever';
 
 /**
  * The element with an id. The page's markup holds every id the renderers ask
@@ -202,6 +203,22 @@ export function outbound(link, href) {
   link.setAttribute('href', href);
   link.setAttribute('target', '_blank');
   link.setAttribute('rel', 'noopener noreferrer');
+}
+
+/**
+ * The Umbral Market page of an item, in German for the German page, opened on
+ * the auction house the page's prices come from. Without the house in the
+ * address the site shows a first visitor its own default, whose prices are
+ * another faction's and ruleset's.
+ *
+ * @param {number} id Item id.
+ * @param {string} lang `en` or `de`.
+ * @param {Prices} prices Where the page's auction prices come from.
+ * @returns {string} The address.
+ */
+export function umbralUrl(id, lang, { region, set, faction }) {
+  const house = new URLSearchParams({ region, set, faction });
+  return `${UMBRAL}/${lang === 'de' ? 'de/' : ''}item/${id}?${house}`;
 }
 
 /**

@@ -147,6 +147,7 @@ describe('answers', () => {
       icon: 'inv_ore_copper_01',
       type: 'ore',
       vendor: 5,
+      text: [],
     });
   });
 
@@ -156,6 +157,7 @@ describe('answers', () => {
       icon: null,
       type: 'other',
       vendor: null,
+      text: [],
     });
     assert.deepEqual(
       readTooltip(URL_, {
@@ -164,7 +166,7 @@ describe('answers', () => {
         meta: { cls: 7, sub: 11 },
         lines: [],
       }),
-      { name: 'F', icon: 'inv_misc_fish_1', type: 'meat', vendor: null },
+      { name: 'F', icon: 'inv_misc_fish_1', type: 'meat', vendor: null, text: [] },
     );
   });
 
