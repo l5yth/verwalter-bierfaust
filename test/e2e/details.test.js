@@ -16,7 +16,8 @@
 /**
  * End-to-end checks of the item details, ND1 to ND8, on the site `text`: eight
  * items with Umbral's recorded answers of 2026-12-12, in headless Chromium
- * with the time zone Europe/Berlin.
+ * with the time zone Europe/Berlin. One check needs whole rows of tiles and a
+ * scrollbar, and runs on the site `slots` in a browser of its own.
  *
  * @module test/e2e/details
  */
@@ -36,6 +37,13 @@ const world = new World({
   text: { inventory: 'test/fixtures/text/inventory.json', fixtures: 'test/fixtures/text' },
 });
 after(() => world.close());
+
+/** A site with whole rows of tiles, in a browser with classic scrollbars. */
+const barred = new World(
+  { slots: { inventory: 'test/fixtures/acceptance/inventory-slots.json' } },
+  { scrollbars: true },
+);
+after(() => barred.close());
 
 /** The phone the narrow checks run on. */
 const PHONE = { width: 390, height: 844, mobile: true };
@@ -140,6 +148,11 @@ test('ND1 Umbral Market links', { skip }, async () => {
       await leadsTo(page, 'a#panel-umbral', UMBRAL[lang]);
       await leadsTo(page, 'a#panel-wowhead', WOWHEAD[lang]);
       assert.equal(await page.text('a#panel-umbral'), OPEN[lang]);
+      assert.equal(
+        await page.evaluate(`document.querySelector('#panel-wowhead').nextElementSibling.id`),
+        'panel-umbral',
+        'after the Wowhead link',
+      );
     });
   }
   await world.withPage('text', {}, async (page) => {
@@ -192,6 +205,25 @@ test('ND2 tooltip', { skip }, async () => {
       '- 20 Iron Ore',
     ]);
   });
+});
+
+test('ND2 the tooltip of the last column adds no sideways scroll', { skip }, async () => {
+  for (const lang of LANGS) {
+    for (const width of [900, 1280, 1440]) {
+      await barred.withPage('slots', { lang, width }, async (page) => {
+        const [last, bar] = await page.evaluate(
+          `(() => { const tops = [...document.querySelectorAll('#bag .item')].map((t) => Math.round(t.getBoundingClientRect().top)); return [tops.filter((t) => t === tops[0]).length - 1, innerWidth - document.documentElement.clientWidth]; })()`,
+        );
+        assert.ok(bar > 0, 'the window has a classic scrollbar');
+        await page.hover('#bag .item', last);
+        const [right, needs, has] = await page.evaluate(
+          `[document.querySelector('#tip').getBoundingClientRect().right, document.documentElement.scrollWidth, document.documentElement.clientWidth]`,
+        );
+        assert.ok(right <= has, `${lang} ${width}: ends at ${right} of ${has}`);
+        assert.ok(needs <= has, `${lang} ${width}: the page needs ${needs} of ${has}`);
+      });
+    }
+  }
 });
 
 test('ND3 pinned line', { skip }, async () => {
@@ -255,22 +287,65 @@ test('ND3 pinned line', { skip }, async () => {
   }
 });
 
+/** A pinned line too full for its width: the prices each, and which of the figures it cuts. */
+const CROWDED = /** @type {Array<[string, string, string, boolean[]]>} */ ([
+  ['the places give way first', ' · 12g 34s 56k je Stück', '', [true, false, false]],
+  [
+    'the prices each follow',
+    ' · 1234g 56s 78k je Stück',
+    ' · 1234g 56s 78k je Stück',
+    [true, true, true],
+  ],
+]);
+
 test('ND3 an item in several places keeps its name', { skip }, async () => {
   for (const lang of LANGS) {
     await world.withPage('text', { lang, width: 900 }, async (page) => {
       await page.click(tile(263511));
-      const { name, parts, head, place } = await page.evaluate(
-        `(() => { document.querySelector('#pin-place').textContent = ' · Bank 240 · Taschen 60 · Post 40 · In Auktion 20'; document.querySelector('#pin-auction-each').textContent = ' · 12g 34s 56k je Stück'; const box = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.right]; }; const v = document.querySelector('#pin-place').closest('.pin-value'); return { name: document.querySelector('.pin-names').getBoundingClientRect().width, parts: [...document.querySelectorAll('#head-pin > *')].map(box), head: [...box(document.querySelector('#vault-head')), document.querySelector('#vault-head').getBoundingClientRect().height], place: [v.scrollWidth > v.clientWidth, getComputedStyle(v).textOverflow] }; })()`,
-      );
-      assert.ok(name >= 100, `${lang}: the name keeps 100 px, ${name}`);
-      assert.deepEqual(place, [true, 'ellipsis'], `${lang}: the places end in an ellipsis`);
-      assert.equal(head[2], 76, `${lang}: one height`);
-      let edge = head[0];
-      for (const [left, right] of parts) {
-        assert.ok(left >= edge, `${lang}: no overlap, ${JSON.stringify(parts)}`);
-        edge = right;
+      for (const [what, auction, vendor, cut] of CROWDED) {
+        const texts = {
+          '#pin-place': ' · Bank 240 · Taschen 60 · Post 40 · In Auktion 20',
+          '#pin-auction-each': auction,
+          '#pin-vendor-each': vendor,
+        };
+        const seen = await page.evaluate(
+          `(() => { for (const [s, t] of Object.entries(${JSON.stringify(texts)})) document.querySelector(s).textContent = t; const box = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.right]; }; const head = document.querySelector('#vault-head'); const values = [...document.querySelectorAll('#head-pin .pin-value')]; return { name: document.querySelector('.pin-names').getBoundingClientRect().width, parts: [...document.querySelectorAll('#head-pin > *')].map(box), head: [...box(head), head.getBoundingClientRect().height], cut: values.map((v) => v.scrollWidth > v.clientWidth), ellipsis: values.map((v) => getComputedStyle(v).textOverflow) }; })()`,
+        );
+        const where = `${lang}, ${what}: ${JSON.stringify(seen)}`;
+        assert.ok(seen.name >= 100, `the name keeps 100 px, ${where}`);
+        assert.deepEqual(seen.cut, cut, `what is cut, ${where}`);
+        assert.deepEqual(seen.ellipsis, Array(3).fill('ellipsis'), where);
+        assert.equal(seen.head[2], 76, `one height, ${where}`);
+        let edge = seen.head[0];
+        for (const [left, right] of seen.parts) {
+          assert.ok(left >= edge, `no overlap, ${where}`);
+          edge = right;
+        }
+        assert.ok(edge <= seen.head[1], `inside the head, ${where}`);
       }
-      assert.ok(edge <= head[1], `${lang}: inside the head, ${JSON.stringify(parts)}`);
+    });
+  }
+});
+
+test('ND3 a finger gets the whole text in the pinned line', { skip }, async () => {
+  for (const lang of LANGS) {
+    const tablet = { width: 1180, height: 820, touch: true, lang };
+    await world.withPage('text', tablet, async (page) => {
+      const read = () =>
+        page.evaluate(
+          `(() => { const p = document.querySelector('#pin-text'); const r = p.getBoundingClientRect(); const h = document.querySelector('#vault-head').getBoundingClientRect(); return { height: h.height, whole: p.scrollWidth <= p.clientWidth && p.scrollHeight <= p.clientHeight, inside: r.bottom <= h.bottom, rows: Math.round(r.height / parseFloat(getComputedStyle(p).lineHeight)) }; })()`,
+        );
+      assert.equal((await read()).height, 76, `${lang} at rest`);
+      for (const id of BAG) {
+        await page.click(tile(id));
+        const seen = await read();
+        const where = `${id} ${lang}: ${JSON.stringify(seen)}`;
+        assert.ok(seen.whole && seen.inside, `the whole text shows, ${where}`);
+        assert.ok(seen.rows > 1 ? seen.height > 76 : seen.height === 76, `it grows, ${where}`);
+        if (id === 263511) {
+          assert.ok(seen.rows > 2, `the recipe takes several rows, ${where}`);
+        }
+      }
     });
   }
 });
@@ -389,9 +464,10 @@ test('ND7 no third-party requests', { skip }, async () => {
   await world.withPage('text', {}, async (page) => {
     await page.click(tile(4496));
   });
-  assert.ok(world.seen.length > 0, 'requests were recorded');
+  const seen = [...world.seen, ...barred.seen];
+  assert.ok(seen.length > 0, 'requests were recorded');
   assert.deepEqual(
-    world.seen.filter(({ origin, url }) => !url.startsWith(`${origin}/`)),
+    seen.filter(({ origin, url }) => !url.startsWith(`${origin}/`)),
     [],
   );
 });

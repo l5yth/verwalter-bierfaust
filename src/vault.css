@@ -121,6 +121,12 @@
 .pin-sub {
   color: var(--dim);
 }
+/* A finger gets no tooltip: its text shows whole, and the head line grows with it. */
+@media (pointer: coarse) {
+  .pin-text {
+    white-space: normal;
+  }
+}
 .pin-fig {
   flex: 0 1 auto;
   min-width: 54px;
@@ -140,8 +146,10 @@
 .pin-fig.chosen .pin-label {
   color: var(--gold);
 }
+/* So large a share that the prices lose nothing before the places are down to
+   their minimum: a fraction of a pixel would already cost them their last letters. */
 .pin-count {
-  flex-shrink: 100;
+  flex-shrink: 1000000;
   min-width: 46px;
 }
 .pin-value {

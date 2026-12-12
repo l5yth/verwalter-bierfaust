@@ -704,13 +704,23 @@ export class Browser {
 }
 
 /**
+ * How to launch the browser.
+ *
+ * @typedef {object} BrowserOptions
+ * @property {boolean} [scrollbars] Show classic scrollbars, which take their
+ *   width from the page as on most desktops; none by default, so that a page
+ *   has the whole width a test names.
+ */
+
+/**
  * Launch a headless browser with a fresh profile and background networking off,
  * and connect to it.
  *
  * @param {string} executable Path of the browser.
+ * @param {BrowserOptions} [options] How to launch it.
  * @returns {Promise<Browser>} The running browser.
  */
-export async function launchBrowser(executable) {
+export async function launchBrowser(executable, { scrollbars = false } = {}) {
   const profile = await makeTemp('bierfaust-chrome-');
   const args = [
     '--headless',
@@ -725,7 +735,7 @@ export async function launchBrowser(executable) {
     '--disable-domain-reliability',
     '--metrics-recording-only',
     '--disable-gpu',
-    '--hide-scrollbars',
+    ...(scrollbars ? [] : ['--hide-scrollbars']),
     '--mute-audio',
     '--window-size=1440,900',
     ...(process.env.CI ? ['--no-sandbox'] : []),
@@ -783,10 +793,13 @@ export class World {
    * Name the sites; nothing is built yet.
    *
    * @param {Record<string, SiteSource>} sources What each site is built from, by name.
+   * @param {BrowserOptions} [options] How to launch the browser.
    */
-  constructor(sources) {
+  constructor(sources, options = {}) {
     /** What each site is built from, by name. */
     this.sources = sources;
+    /** How to launch the browser. */
+    this.options = options;
     /** @type {(() => Promise<unknown>)[]} Stops what has started, the first started last. */
     this.stops = [];
     /** @type {Promise<{ browser: Browser, sites: Record<string, Site> }> | undefined} The running world. */
@@ -812,7 +825,10 @@ export class World {
         this.stops.unshift(() => site.close());
         sites[name] = site;
       }
-      const browser = await launchBrowser(String(findBrowser(process.env.PATH ?? '')));
+      const browser = await launchBrowser(
+        String(findBrowser(process.env.PATH ?? '')),
+        this.options,
+      );
       this.stops.unshift(() => browser.close());
       return { browser, sites };
     })();

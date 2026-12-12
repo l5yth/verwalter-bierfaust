@@ -566,6 +566,11 @@ test('D10 narrow layout', { skip }, async () => {
     assert.ok(['auto', 'scroll'].includes(row.overflowX), `overflow-x ${row.overflowX}`);
     assert.ok(row.scrolls, 'the row scrolls sideways');
     assert.equal(await page.shown('#vault-head'), false, 'no vault head');
+    assert.equal(
+      await page.evaluate(`document.querySelectorAll('#types, .types, .side').length`),
+      0,
+      'no type column and no side panel',
+    );
     assert.equal(await page.shown('#panel'), false, 'no sheet before a tap');
     await page.touch(tile(2770), 'touchStart');
     await page.touch(tile(2770), 'touchEnd');

@@ -52,13 +52,11 @@ function lineText(line, container) {
   if (typeof line?.t !== 'string' || NO_TEXT.has(line.k) || line.c === GREY) {
     return null;
   }
-  if (ITEM_LEVEL.test(line.t)) {
+  const sides = [line.t, line.r].filter((side) => typeof side === 'string' && side.trim() !== '');
+  if (ITEM_LEVEL.test(line.t) || (container && sides.length === 2)) {
     return null;
   }
-  if (typeof line.r !== 'string' || line.r.trim() === '') {
-    return line.t;
-  }
-  return container ? null : `${line.t} · ${line.r}`;
+  return sides.join(' · ');
 }
 
 /**

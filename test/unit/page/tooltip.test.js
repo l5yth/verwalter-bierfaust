@@ -192,7 +192,8 @@ test('RD5 tiles show it for a mouse or a pen and for keyboard focus, not for tou
 test('RD5 the narrow layout shows no tooltip; the host reads the window', () => {
   const { window, document } = fakeWindow({ wide: false });
   const host = hostOf(/** @type {any} */ (window));
-  assert.deepEqual(host.viewport(), { width: 1440, height: 900, x: 0, y: 0, wide: false });
+  // The window is 1440 px wide; its scrollbar takes 15 of them from the page.
+  assert.deepEqual(host.viewport(), { width: 1425, height: 900, x: 0, y: 0, wide: false });
   start(host, fixtureStock());
   document.$('bag').children[2].dispatch('pointerenter', { pointerType: 'mouse' });
   assert.equal(document.$('tip').hidden, true);

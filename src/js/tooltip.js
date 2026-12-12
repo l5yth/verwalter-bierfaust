@@ -41,7 +41,7 @@ import { eachPart } from './vault.js';
  * The window as the tooltip needs it.
  *
  * @typedef {object} Viewport
- * @property {number} width Width in CSS pixels.
+ * @property {number} width Width in CSS pixels, without a scrollbar.
  * @property {number} height Height in CSS pixels.
  * @property {number} x Horizontal scroll.
  * @property {number} y Vertical scroll.
