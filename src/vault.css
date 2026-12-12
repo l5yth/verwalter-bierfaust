@@ -75,7 +75,12 @@
   align-items: center;
   gap: 8px;
 }
-/* One row at every width: the item gives way to the figures and the links. */
+/*
+ * One row at every width. The item gives way to the figures and the links down
+ * to 100 px for its name; then the places end in an ellipsis, and the prices
+ * each after them. No figure gets narrower than the longest label, German
+ * included.
+ */
 .head-pin {
   flex: 1 1 auto;
   min-width: 0;
@@ -84,7 +89,7 @@
   gap: clamp(14px, 2vw, 28px);
 }
 .pin-item {
-  flex: 1 1 0;
+  flex: 1 0 156px;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -117,7 +122,8 @@
   color: var(--dim);
 }
 .pin-fig {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 54px;
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -134,7 +140,13 @@
 .pin-fig.chosen .pin-label {
   color: var(--gold);
 }
+.pin-count {
+  flex-shrink: 100;
+  min-width: 46px;
+}
 .pin-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.3;

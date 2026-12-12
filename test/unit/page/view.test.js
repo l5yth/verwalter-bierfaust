@@ -361,6 +361,8 @@ test('D10 the sheet of the narrow layout opens while an item is pinned', () => {
   assert.equal(wowhead.getAttribute('href'), 'https://www.wowhead.com/forever/item=2770');
   assert.equal(wowhead.getAttribute('rel'), 'noopener noreferrer');
   assert.equal(wowhead.getAttribute('target'), '_blank');
+  assert.equal(doc.$('panel-umbral-label').textContent, 'Open on Umbral Market');
+  assert.equal(doc.$('panel-umbral').getAttribute('href'), name.getAttribute('href'));
   assert.equal(doc.$('panel-close-label').textContent, 'Close');
   assert.equal(doc.$('bag').children[2].getAttribute('aria-pressed'), 'true');
   assert.equal(doc.$('bag').children[0].getAttribute('aria-pressed'), 'false');

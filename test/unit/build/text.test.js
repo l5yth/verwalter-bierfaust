@@ -106,6 +106,17 @@ describe('text', () => {
         },
         [],
       ],
+      [
+        'an empty right-hand text',
+        {
+          lines: [
+            { t: 'Two-Hand', r: '' },
+            { t: 'Bag', r: ' ' },
+          ],
+          meta: { cls: 1 },
+        },
+        ['Two-Hand', 'Bag'],
+      ],
       ['a tale', { lines: [{ k: 'desc', t: 'A tale.', c: 'y' }] }, ['A tale.']],
       ['the sell price', { lines: [{ k: 'money', t: 'Sell Price:', m: 5 }] }, []],
     ];

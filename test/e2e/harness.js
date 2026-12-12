@@ -787,7 +787,9 @@ export class World {
   constructor(sources) {
     /** What each site is built from, by name. */
     this.sources = sources;
-    /** @type {Promise<{ browser: Browser, sites: Record<string, Site>, temp: string }> | undefined} The running world. */
+    /** @type {(() => Promise<unknown>)[]} Stops what has started, the first started last. */
+    this.stops = [];
+    /** @type {Promise<{ browser: Browser, sites: Record<string, Site> }> | undefined} The running world. */
     this.started = undefined;
     /** @type {{ origin: string, url: string }[]} Every request any page made, with its site. */
     this.seen = [];
@@ -796,19 +798,23 @@ export class World {
   /**
    * Build and serve the sites and launch the browser, once.
    *
-   * @returns {Promise<{ browser: Browser, sites: Record<string, Site>, temp: string }>} The running world.
+   * @returns {Promise<{ browser: Browser, sites: Record<string, Site> }>} The running world.
    */
   start() {
     this.started ??= (async () => {
       const temp = await makeTemp('bierfaust-e2e-');
+      this.stops.unshift(() => rm(temp, { recursive: true, force: true }));
       /** @type {Record<string, Site>} */
       const sites = {};
       for (const [name, { inventory, fixtures }] of Object.entries(this.sources)) {
         buildSite(inventory, join(temp, name), fixtures);
-        sites[name] = await serveSite(join(temp, name));
+        const site = await serveSite(join(temp, name));
+        this.stops.unshift(() => site.close());
+        sites[name] = site;
       }
       const browser = await launchBrowser(String(findBrowser(process.env.PATH ?? '')));
-      return { browser, sites, temp };
+      this.stops.unshift(() => browser.close());
+      return { browser, sites };
     })();
     return this.started;
   }
@@ -835,19 +841,15 @@ export class World {
   }
 
   /**
-   * Stop the browser and the sites and delete what was built, if anything was.
+   * Stop the browser and the sites and delete what was built: whatever has
+   * started, so a browser that fails to start leaves no server behind that
+   * would keep the test run from ending.
    *
    * @returns {Promise<void>} Resolves once everything has stopped.
    */
   async close() {
-    if (this.started === undefined) {
-      return;
+    for (const stop of this.stops.splice(0)) {
+      await stop();
     }
-    const { browser, sites, temp } = await this.started;
-    await browser.close();
-    for (const site of Object.values(sites)) {
-      await site.close();
-    }
-    await rm(temp, { recursive: true, force: true });
   }
 }

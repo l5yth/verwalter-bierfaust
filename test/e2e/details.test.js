@@ -200,6 +200,10 @@ test('ND3 pinned line', { skip }, async () => {
     assert.equal(await page.text('#pin-sub'), 'Common · Other · Kleiner brauner Beutel');
     assert.equal(await page.text('#pin-text'), '6 Slot Bag');
     assert.equal(await page.shown('#pin-text'), true);
+    const rows = await page.evaluate(
+      `['#pin-name', '#pin-sub', '#pin-text'].map((s) => document.querySelector(s).getBoundingClientRect()).map((r) => [r.top, r.bottom])`,
+    );
+    assert.ok(rows[0][1] <= rows[1][0] + 1 && rows[1][1] <= rows[2][0] + 1, `in order: ${rows}`);
     const links = await page.evaluate(
       `['#pin-wowhead', '#pin-umbral'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.bottom]; })`,
     );
@@ -251,6 +255,26 @@ test('ND3 pinned line', { skip }, async () => {
   }
 });
 
+test('ND3 an item in several places keeps its name', { skip }, async () => {
+  for (const lang of LANGS) {
+    await world.withPage('text', { lang, width: 900 }, async (page) => {
+      await page.click(tile(263511));
+      const { name, parts, head, place } = await page.evaluate(
+        `(() => { document.querySelector('#pin-place').textContent = ' · Bank 240 · Taschen 60 · Post 40 · In Auktion 20'; document.querySelector('#pin-auction-each').textContent = ' · 12g 34s 56k je Stück'; const box = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.right]; }; const v = document.querySelector('#pin-place').closest('.pin-value'); return { name: document.querySelector('.pin-names').getBoundingClientRect().width, parts: [...document.querySelectorAll('#head-pin > *')].map(box), head: [...box(document.querySelector('#vault-head')), document.querySelector('#vault-head').getBoundingClientRect().height], place: [v.scrollWidth > v.clientWidth, getComputedStyle(v).textOverflow] }; })()`,
+      );
+      assert.ok(name >= 100, `${lang}: the name keeps 100 px, ${name}`);
+      assert.deepEqual(place, [true, 'ellipsis'], `${lang}: the places end in an ellipsis`);
+      assert.equal(head[2], 76, `${lang}: one height`);
+      let edge = head[0];
+      for (const [left, right] of parts) {
+        assert.ok(left >= edge, `${lang}: no overlap, ${JSON.stringify(parts)}`);
+        edge = right;
+      }
+      assert.ok(edge <= head[1], `${lang}: inside the head, ${JSON.stringify(parts)}`);
+    });
+  }
+});
+
 test('ND4 sheet', { skip }, async () => {
   for (const lang of LANGS) {
     await world.withPage('text', { ...PHONE, lang }, async (page) => {
@@ -277,6 +301,29 @@ test('ND4 sheet', { skip }, async () => {
       }
     });
   }
+});
+
+test('ND4 the sheet opens at its top', { skip }, async () => {
+  const small = { width: 390, height: 664, mobile: true, lang: 'de-DE' };
+  await world.withPage('text', small, async (page) => {
+    const scroll = () =>
+      page.evaluate(
+        `(() => { const p = document.querySelector('#panel'); p.scrollTop = p.scrollHeight; return p.scrollTop; })()`,
+      );
+    const top = () =>
+      page.evaluate(
+        `(() => { const p = document.querySelector('#panel'); const c = document.querySelector('#panel-close').getBoundingClientRect(); return [p.scrollTop, c.top >= p.getBoundingClientRect().top]; })()`,
+      );
+    await page.click(tile(263511));
+    assert.ok((await scroll()) > 0, 'the recipe scrolls at this size');
+    await page.click(tile(248687));
+    assert.deepEqual(await top(), [0, true], 'another item starts at its top');
+    await page.click(tile(263511));
+    await scroll();
+    await page.press('Escape');
+    await page.click(tile(263511));
+    assert.deepEqual(await top(), [0, true], 'so does the same one, opened again');
+  });
 });
 
 test('ND5 the search does not read the text', { skip }, async () => {

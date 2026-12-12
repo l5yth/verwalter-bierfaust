@@ -197,6 +197,25 @@ test('ND4 the sheet lists the text, and hides the place of a missing one', () =>
   assert.equal(shown(HOPS), null);
 });
 
+test('ND4 the sheet opens at its top for another item, and stays put for the same one', () => {
+  const doc = new FakeDocument();
+  const stock = textStock();
+  const on = { pick: () => {}, type: () => {} };
+  const pin = (/** @type {object} */ change) =>
+    render(/** @type {any} */ (doc), stock, { ...initialState('en'), ...change }, on);
+  const panel = /** @type {any} */ (doc.$('panel'));
+  pin({ selected: CRATE });
+  panel.scrollTop = 91;
+  pin({ selected: CRATE, basis: 'vendor' });
+  assert.equal(panel.scrollTop, 91, 'the same item');
+  pin({ selected: POUCH });
+  assert.equal(panel.scrollTop, 0, 'another item');
+  panel.scrollTop = 91;
+  pin({ selected: null });
+  pin({ selected: POUCH });
+  assert.equal(panel.scrollTop, 0, 'the same item, opened again');
+});
+
 test('ND5 the search does not read the text', () => {
   const hits = (/** @type {string} */ query) => draw({ query }).$('search-count').textContent;
   for (const word of ['slot', 'restores', 'behälter']) {

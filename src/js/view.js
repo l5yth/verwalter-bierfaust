@@ -228,8 +228,10 @@ function priceRow(doc, basis, item, state, s) {
 
 /**
  * Render the item sheet of the narrow layout: open while an item is pinned,
- * with its own text, count, place and prices. The wide layout never shows it;
- * the vault head names the pinned item there.
+ * with its own text, count, place and prices. A long text makes it scroll; it
+ * opens at its top, with the name and Close in sight, whatever the last item
+ * was scrolled to. The wide layout never shows it; the vault head names the
+ * pinned item there.
  *
  * @param {Document} doc The document.
  * @param {Stock} stock The stock.
@@ -239,9 +241,11 @@ function priceRow(doc, basis, item, state, s) {
  */
 function renderPanel(doc, stock, state, s) {
   const item = findItem(stock.items, state.selected);
-  byId(doc, 'panel').classList.toggle('open', item !== undefined);
+  const panel = byId(doc, 'panel');
+  panel.classList.toggle('open', item !== undefined);
   byId(doc, 'panel-body').hidden = item === undefined;
   if (item === undefined) {
+    delete panel.dataset.shows;
     return;
   }
   byId(doc, 'panel-picture').replaceChildren(
@@ -263,6 +267,10 @@ function renderPanel(doc, stock, state, s) {
   priceRow(doc, 'vendor', item, state, s);
   outbound(byId(doc, 'panel-wowhead'), wowheadUrl(item.id, state.lang));
   outbound(byId(doc, 'panel-umbral'), umbral);
+  if (panel.dataset.shows !== String(item.id)) {
+    panel.dataset.shows = String(item.id);
+    panel.scrollTop = 0;
+  }
 }
 
 /**

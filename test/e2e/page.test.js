@@ -596,6 +596,12 @@ test('D10 narrow layout', { skip }, async () => {
     await expectShown(page, '#panel-close', true);
     assert.equal(await page.text('#panel-close'), 'Close');
     assert.equal(await page.text('a#panel-wowhead'), 'Open on Wowhead');
+    await expectShown(page, 'a#panel-umbral', true);
+    assert.equal(await page.text('a#panel-umbral'), 'Open on Umbral Market');
+    assert.equal(
+      await page.attr('a#panel-umbral', 'href'),
+      'https://umbralmarket.com/forever/item/2770?region=eu&set=D&faction=horde',
+    );
     await page.click('#panel-close');
     await expectShown(page, '#panel', false);
     assert.equal(await page.attr(tile(2770), 'aria-pressed'), 'false', 'Close releases');

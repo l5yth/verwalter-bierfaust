@@ -55,7 +55,7 @@ function lineText(line, container) {
   if (ITEM_LEVEL.test(line.t)) {
     return null;
   }
-  if (typeof line.r !== 'string') {
+  if (typeof line.r !== 'string' || line.r.trim() === '') {
     return line.t;
   }
   return container ? null : `${line.t} · ${line.r}`;
