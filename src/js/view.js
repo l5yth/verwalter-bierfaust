@@ -23,10 +23,21 @@
  * @module view
  */
 
-import { byId, el, money, outbound, picture, press, qualityClass, setText, UMBRAL } from './dom.js';
+import {
+  byId,
+  el,
+  money,
+  outbound,
+  picture,
+  press,
+  qualityClass,
+  setText,
+  umbralUrl,
+  wowheadUrl,
+} from './dom.js';
 import { formatTime, short } from './format.js';
 import { strings } from './i18n.js';
-import { findItem, nameOf, placesOf, totals, typeRows, value } from './model.js';
+import { findItem, nameOf, placesOf, textOf, totals, typeRows, value } from './model.js';
 import { freeText, renderVault, subLine } from './vault.js';
 
 /**
@@ -46,6 +57,12 @@ import { freeText, renderVault, subLine } from './vault.js';
  * @property {(anchor: HTMLElement, item: Item) => void} [tip] Show the tooltip of a tile.
  * @property {() => void} [untip] Hide the tooltip.
  */
+
+/** The command line tool that writes the snapshot, as the footer names it. */
+const TOOL = 'lagerbuch';
+
+/** Where the tool's source is. */
+const TOOL_URL = 'https://github.com/l5yth/lagerbuch';
 
 /** Elements whose text is a fixed label, with the key of that label. */
 const LABELS = {
@@ -67,11 +84,13 @@ const LABELS = {
   'panel-auction-label': 'ah',
   'panel-vendor-label': 'vendor',
   'panel-wowhead-label': 'wowhead',
+  'panel-umbral-label': 'umbralOpen',
   'panel-close-label': 'close',
   'compact-eyebrow': 'eyebrowShort',
   'compact-auction-label': 'stAh',
   'compact-coin-label': 'stCoin',
   'umbral-link': 'umbral',
+  'repo-link': 'repo',
 };
 
 /** Elements whose accessible name is a fixed label, with the key of that label. */
@@ -86,6 +105,7 @@ const NAMES = {
   'type-select': 'types',
   'sort-select': 'sort',
   'pin-wowhead': 'wowhead',
+  'pin-umbral': 'umbralOpen',
   'pin-release': 'release',
   panel: 'item',
 };
@@ -208,8 +228,8 @@ function priceRow(doc, basis, item, state, s) {
 
 /**
  * Render the item sheet of the narrow layout: open while an item is pinned,
- * with its count, place and prices. The wide layout never shows it; the vault
- * head names the pinned item there.
+ * with its own text, count, place and prices. The wide layout never shows it;
+ * the vault head names the pinned item there.
  *
  * @param {Document} doc The document.
  * @param {Stock} stock The stock.
@@ -230,14 +250,39 @@ function renderPanel(doc, stock, state, s) {
   const name = byId(doc, 'panel-name');
   name.textContent = nameOf(item, state.lang);
   name.setAttribute('class', qualityClass(item.quality));
-  outbound(name, `${UMBRAL}/item/${item.id}`);
+  const umbral = umbralUrl(item.id, state.lang, stock.prices);
+  outbound(name, umbral);
   setText(doc, 'panel-sub', subLine(item, state.lang, s));
+  const text = byId(doc, 'panel-text');
+  const lines = textOf(item, state.lang);
+  text.hidden = lines.length === 0;
+  text.replaceChildren(...lines.map((line) => el(doc, 'p', '', line)));
   setText(doc, 'panel-count', String(item.count));
   setText(doc, 'panel-where', placesOf(item, s.loc));
   priceRow(doc, 'auction', item, state, s);
   priceRow(doc, 'vendor', item, state, s);
-  const de = state.lang === 'de' ? 'de/' : '';
-  outbound(byId(doc, 'panel-wowhead'), `https://www.wowhead.com/forever/${de}item=${item.id}`);
+  outbound(byId(doc, 'panel-wowhead'), wowheadUrl(item.id, state.lang));
+  outbound(byId(doc, 'panel-umbral'), umbral);
+}
+
+/**
+ * Fill the footer's line on vendor prices and counts; the tool's name in it
+ * links to its source. An unchanged line is left alone, so a render does not
+ * take the focus off the link.
+ *
+ * @param {Document} doc The document.
+ * @param {string} text The line, which names the tool once.
+ * @returns {void}
+ */
+function sourceLine(doc, text) {
+  const line = byId(doc, 'footer-sources');
+  if (line.textContent === text) {
+    return;
+  }
+  const [before, after] = text.split(TOOL);
+  const link = el(doc, 'a', '', TOOL);
+  outbound(link, TOOL_URL);
+  line.replaceChildren(before, link, after);
 }
 
 /**
@@ -254,7 +299,7 @@ function renderFooter(doc, stock, s) {
   const ruleset = s.rulesets[p.ruleset] ?? p.ruleset;
   const scan = formatTime(p.scan, s.locale, true);
   setText(doc, 'footer-prices-text', s.srcAh(faction, p.region.toUpperCase(), ruleset, scan));
-  setText(doc, 'footer-sources', s.srcVendor(formatTime(stock.snapshot, s.locale, false)));
+  sourceLine(doc, s.srcVendor(formatTime(stock.snapshot, s.locale, false)));
 }
 
 /**

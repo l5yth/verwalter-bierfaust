@@ -23,7 +23,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { initialState } from '../../../src/js/app.js';
-import { byId, glyph, money, qualityClass, UMBRAL } from '../../../src/js/dom.js';
+import { byId, glyph, money, qualityClass } from '../../../src/js/dom.js';
 import { STR } from '../../../src/js/i18n.js';
 import { focusKey, refocus, render } from '../../../src/js/view.js';
 import { FakeDocument, fixtureStock } from '../../helpers/dom.js';
@@ -273,7 +273,10 @@ test('D7 the list of the fixture: columns, rows, links and sums', () => {
   );
   for (const tr of rows) {
     const link = tr.children[0].tags('a')[0];
-    assert.equal(link.getAttribute('href'), `${UMBRAL}/item/${tr.dataset.id}`);
+    assert.equal(
+      link.getAttribute('href'),
+      `https://umbralmarket.com/forever/item/${tr.dataset.id}?region=eu&set=D&faction=horde`,
+    );
     assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
     assert.equal(tr.getAttribute('tabindex'), '0');
   }
@@ -338,7 +341,10 @@ test('D10 the sheet of the narrow layout opens while an item is pinned', () => {
   assert.ok(doc.$('panel').classList.contains('open'));
   const name = doc.$('panel-name');
   assert.equal(name.textContent, 'Copper Ore');
-  assert.equal(name.getAttribute('href'), 'https://umbralmarket.com/forever/item/2770');
+  assert.equal(
+    name.getAttribute('href'),
+    'https://umbralmarket.com/forever/item/2770?region=eu&set=D&faction=horde',
+  );
   assert.equal(name.getAttribute('rel'), 'noopener noreferrer');
   assert.equal(doc.$('panel-sub').textContent, 'Common · Ore & Stone · Kupfererz');
   assert.equal(doc.$('panel-count').textContent, '51');

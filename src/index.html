@@ -95,6 +95,7 @@ SPDX-License-Identifier: Apache-2.0
               <div class="pin-names">
                 <h3 class="pin-title"><a id="pin-name" class="pin-name" href="https://umbralmarket.com/forever" target="_blank" rel="noopener noreferrer">Umbral Market</a></h3>
                 <p id="pin-sub" class="pin-sub"></p>
+                <p id="pin-text" class="pin-text"></p>
               </div>
             </div>
             <p class="pin-fig">
@@ -109,7 +110,10 @@ SPDX-License-Identifier: Apache-2.0
               <span id="pin-vendor-label" class="pin-label"></span>
               <span class="pin-value"><span id="pin-vendor-total"></span><span id="pin-vendor-each" class="pin-each"></span></span>
             </p>
-            <a id="pin-wowhead" class="pin-wowhead" href="https://www.wowhead.com/forever" target="_blank" rel="noopener noreferrer">Wowhead<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H20V10M20 4L11 13M18 14V19A1 1 0 0 1 17 20H5A1 1 0 0 1 4 19V7A1 1 0 0 1 5 6H10"></path></svg></a>
+            <div class="pin-links">
+              <a id="pin-wowhead" class="pin-link" href="https://www.wowhead.com/forever" target="_blank" rel="noopener noreferrer">Wowhead<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H20V10M20 4L11 13M18 14V19A1 1 0 0 1 17 20H5A1 1 0 0 1 4 19V7A1 1 0 0 1 5 6H10"></path></svg></a>
+              <a id="pin-umbral" class="pin-link" href="https://umbralmarket.com/forever" target="_blank" rel="noopener noreferrer">Umbral Market<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H20V10M20 4L11 13M18 14V19A1 1 0 0 1 17 20H5A1 1 0 0 1 4 19V7A1 1 0 0 1 5 6H10"></path></svg></a>
+            </div>
             <button id="pin-release" class="pin-release" type="button">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"></path></svg>
             </button>
@@ -186,6 +190,7 @@ SPDX-License-Identifier: Apache-2.0
                 <span id="panel-close-label" class="sr-only"></span>
               </button>
             </div>
+            <div id="panel-text" class="panel-text" hidden></div>
             <dl class="facts">
               <dt id="panel-count-label"></dt>
               <dd id="panel-count" class="strong"></dd>
@@ -209,10 +214,16 @@ SPDX-License-Identifier: Apache-2.0
                 <span id="panel-vendor-total" class="total"></span>
               </div>
             </div>
-            <a id="panel-wowhead" class="wowhead" href="https://www.wowhead.com/forever" target="_blank" rel="noopener noreferrer">
-              <span id="panel-wowhead-label">Open on Wowhead</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H20V10M20 4L11 13M18 14V19A1 1 0 0 1 17 20H5A1 1 0 0 1 4 19V7A1 1 0 0 1 5 6H10"></path></svg>
-            </a>
+            <div class="panel-links">
+              <a id="panel-wowhead" class="panel-link" href="https://www.wowhead.com/forever" target="_blank" rel="noopener noreferrer">
+                <span id="panel-wowhead-label">Open on Wowhead</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H20V10M20 4L11 13M18 14V19A1 1 0 0 1 17 20H5A1 1 0 0 1 4 19V7A1 1 0 0 1 5 6H10"></path></svg>
+              </a>
+              <a id="panel-umbral" class="panel-link" href="https://umbralmarket.com/forever" target="_blank" rel="noopener noreferrer">
+                <span id="panel-umbral-label">Open on Umbral Market</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H20V10M20 4L11 13M18 14V19A1 1 0 0 1 17 20H5A1 1 0 0 1 4 19V7A1 1 0 0 1 5 6H10"></path></svg>
+              </a>
+            </div>
           </div>
         </aside>
       </section>
@@ -221,6 +232,7 @@ SPDX-License-Identifier: Apache-2.0
     <footer class="foot">
       <p id="footer-prices"><span id="footer-prices-text"></span> <a id="umbral-link" href="https://umbralmarket.com/forever" target="_blank" rel="noopener noreferrer">Data by Umbral Market</a></p>
       <p id="footer-sources"></p>
+      <p><a id="repo-link" href="https://github.com/l5yth/verwalter-bierfaust" target="_blank" rel="noopener noreferrer">This page on GitHub</a></p>
     </footer>
 
     <div id="tip" class="tip" role="tooltip" hidden></div>

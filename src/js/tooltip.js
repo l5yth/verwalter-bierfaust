@@ -15,12 +15,12 @@
 
 /**
  * The tooltip of the bag's tiles in the wide layout: the item's names in
- * both languages, its quality, type and stock, and both values. One box
- * serves every tile; it sits above the hovered or focused tile, below it
- * when there is no room above, always inside the window, and never catches
- * the pointer. It lives outside the tiles, so a greyed tile's tooltip keeps
- * full strength. It is placed through the CSSOM, which the page's Content
- * Security Policy allows where inline style is refused.
+ * both languages, its quality, type and stock, its own text, and both
+ * values. One box serves every tile; it sits above the hovered or focused
+ * tile, below it when there is no room above, always inside the window, and
+ * never catches the pointer. It lives outside the tiles, so a greyed tile's
+ * tooltip keeps full strength. It is placed through the CSSOM, which the
+ * page's Content Security Policy allows where inline style is refused.
  *
  * @module tooltip
  */
@@ -28,7 +28,7 @@
 import { byId, el, qualityClass } from './dom.js';
 import { full } from './format.js';
 import { strings } from './i18n.js';
-import { nameOf, unitPrice, value } from './model.js';
+import { nameOf, textOf, unitPrice, value } from './model.js';
 import { qualityIndex } from './search.js';
 import { eachPart } from './vault.js';
 
@@ -66,7 +66,7 @@ import { eachPart } from './vault.js';
  * @typedef {object} Placement
  * @property {number} left Left edge.
  * @property {number} top Top edge.
- * @property {boolean} below Whether it sits below the tile for want of room above.
+ * @property {boolean} below Whether it goes below the tile for want of room above.
  */
 
 /**
@@ -85,7 +85,9 @@ const EDGE = 8;
 
 /**
  * Where the tooltip goes: centred above the tile, below it when it would
- * leave the window at the top, and moved sideways to stay inside it.
+ * leave the window at the top, and moved sideways to stay inside it. A long
+ * text can fit on neither side: it then takes the side with more room and
+ * moves over the tile as far as it must, its first line always in sight.
  *
  * @param {{ width: number, height: number }} box The tooltip's size.
  * @param {Rect} anchor The tile.
@@ -94,8 +96,10 @@ const EDGE = 8;
  */
 export function placeTip(box, anchor, view) {
   const above = anchor.top - GAP - box.height;
-  const below = above < EDGE;
-  const top = below ? anchor.bottom + GAP : above;
+  const under = anchor.bottom + GAP;
+  const lowest = view.height - EDGE - box.height;
+  const below = above < EDGE && (under <= lowest || view.height - anchor.bottom > anchor.top);
+  const top = Math.max(EDGE, Math.min(below ? under : above, lowest));
   const centred = anchor.left + anchor.width / 2 - box.width / 2;
   const left = Math.max(EDGE, Math.min(centred, view.width - EDGE - box.width));
   return { left: left + view.x, top: top + view.y, below };
@@ -125,8 +129,8 @@ function priceLine(doc, label, item, basis, s, first) {
 /**
  * Fill the tooltip with an item: its name in the page language in its
  * quality colour, its name in the other language when that differs, its
- * quality, type and stock, then both values. The whole item, also on a stack
- * tile.
+ * quality, type and stock, its own text line by line, then both values. The
+ * whole item, also on a stack tile.
  *
  * @param {Document} doc The document.
  * @param {HTMLElement} tip The tooltip.
@@ -147,6 +151,7 @@ export function fillTip(doc, tip, item, lang) {
     el(doc, 'strong', `tip-name ${qualityClass(item.quality)}`, name),
     ...(other === name ? [] : [el(doc, 'span', 'tip-alt', other)]),
     el(doc, 'span', 'tip-meta', meta),
+    ...textOf(item, lang).map((line) => el(doc, 'span', 'tip-line', line)),
     priceLine(doc, s.ah, item, 'auction', s, true),
     priceLine(doc, s.vendor, item, 'vendor', s, false),
   );

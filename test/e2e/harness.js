@@ -109,24 +109,18 @@ export function makeTemp(prefix) {
 }
 
 /**
- * Build a site from the acceptance fixture's recorded answers and icons.
+ * Build a site from recorded answers and icons.
  *
  * @param {string} inventory Path of the lagerbuch snapshot.
  * @param {string} out Output folder; must not exist yet.
+ * @param {string} [fixtures] Folder of the recorded answers; the acceptance
+ *   fixture when left out.
  * @returns {void}
  */
-export function buildSite(inventory, out) {
+export function buildSite(inventory, out, fixtures = 'test/fixtures/acceptance') {
   const result = spawnSync(
     process.execPath,
-    [
-      'scripts/build.mjs',
-      '--fixtures',
-      'test/fixtures/acceptance',
-      '--inventory',
-      inventory,
-      '--out',
-      out,
-    ],
+    ['scripts/build.mjs', '--fixtures', fixtures, '--inventory', inventory, '--out', out],
     { cwd: REPO, encoding: 'utf8' },
   );
   if (result.status !== 0) {
@@ -768,4 +762,92 @@ export async function launchBrowser(executable) {
   const cdp = await Cdp.connect(wsUrl);
   const { userAgent } = await cdp.send('Browser.getVersion');
   return new Browser(child, cdp, profile, userAgent);
+}
+
+/**
+ * What a site is built from.
+ *
+ * @typedef {object} SiteSource
+ * @property {string} inventory Path of the snapshot, below the repository.
+ * @property {string} [fixtures] Folder of the recorded answers; the acceptance
+ *   fixture when left out.
+ */
+
+/**
+ * The sites and the browser of one test file. They start with the first page
+ * a test opens, so a run that selects none of the file's tests starts nothing
+ * and ends.
+ */
+export class World {
+  /**
+   * Name the sites; nothing is built yet.
+   *
+   * @param {Record<string, SiteSource>} sources What each site is built from, by name.
+   */
+  constructor(sources) {
+    /** What each site is built from, by name. */
+    this.sources = sources;
+    /** @type {Promise<{ browser: Browser, sites: Record<string, Site>, temp: string }> | undefined} The running world. */
+    this.started = undefined;
+    /** @type {{ origin: string, url: string }[]} Every request any page made, with its site. */
+    this.seen = [];
+  }
+
+  /**
+   * Build and serve the sites and launch the browser, once.
+   *
+   * @returns {Promise<{ browser: Browser, sites: Record<string, Site>, temp: string }>} The running world.
+   */
+  start() {
+    this.started ??= (async () => {
+      const temp = await makeTemp('bierfaust-e2e-');
+      /** @type {Record<string, Site>} */
+      const sites = {};
+      for (const [name, { inventory, fixtures }] of Object.entries(this.sources)) {
+        buildSite(inventory, join(temp, name), fixtures);
+        sites[name] = await serveSite(join(temp, name));
+      }
+      const browser = await launchBrowser(String(findBrowser(process.env.PATH ?? '')));
+      return { browser, sites, temp };
+    })();
+    return this.started;
+  }
+
+  /**
+   * Open a site in a fresh tab, run checks on it, and close it again, keeping
+   * the requests it made.
+   *
+   * @param {string} name Name of the site.
+   * @param {Omit<PageOptions, 'url'>} options Viewport and language.
+   * @param {(page: Page) => Promise<void>} checks The checks.
+   * @returns {Promise<void>} Resolves when the checks pass.
+   */
+  async withPage(name, options, checks) {
+    const { browser, sites } = await this.start();
+    const site = sites[name];
+    const page = await browser.newPage({ url: site.url, ...options });
+    try {
+      await checks(page);
+    } finally {
+      this.seen.push(...page.requests.map((url) => ({ origin: site.origin, url })));
+      await page.close();
+    }
+  }
+
+  /**
+   * Stop the browser and the sites and delete what was built, if anything was.
+   *
+   * @returns {Promise<void>} Resolves once everything has stopped.
+   */
+  async close() {
+    if (this.started === undefined) {
+      return;
+    }
+    const { browser, sites, temp } = await this.started;
+    await browser.close();
+    for (const site of Object.values(sites)) {
+      await site.close();
+    }
+    await rm(temp, { recursive: true, force: true });
+  }
 }

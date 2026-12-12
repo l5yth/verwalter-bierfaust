@@ -423,7 +423,7 @@ test('D6 the pinned item in the vault head', { skip }, async () => {
     assert.equal(await page.text('a#pin-name'), 'Copper Ore');
     assert.equal(
       await page.attr('a#pin-name', 'href'),
-      'https://umbralmarket.com/forever/item/2770',
+      'https://umbralmarket.com/forever/item/2770?region=eu&set=D&faction=horde',
     );
     assert.equal(await page.text('#pin-sub'), 'Common · Ore & Stone · Kupfererz');
     assert.equal(await page.text('#pin-count'), '51');
@@ -484,7 +484,10 @@ test('D7 list view', { skip }, async () => {
       DEFAULT_ORDER,
     );
     for (const row of rows) {
-      assert.equal(row.href, `https://umbralmarket.com/forever/item/${row.id}`);
+      assert.equal(
+        row.href,
+        `https://umbralmarket.com/forever/item/${row.id}?region=eu&set=D&faction=horde`,
+      );
     }
     const rels = await page.evaluate(
       `[...document.querySelectorAll('#list tbody a')].map((a) => a.rel)`,
@@ -575,7 +578,7 @@ test('D10 narrow layout', { skip }, async () => {
     assert.equal(await page.text('a#panel-name'), 'Copper Ore');
     assert.equal(
       await page.attr('a#panel-name', 'href'),
-      'https://umbralmarket.com/forever/item/2770',
+      'https://umbralmarket.com/forever/item/2770?region=eu&set=D&faction=horde',
     );
     assert.equal(await page.text('#panel-sub'), 'Common · Ore & Stone · Kupfererz');
     assert.equal(await page.evaluate(`document.querySelector('#panel-id')`), null, 'no Item row');
