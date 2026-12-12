@@ -440,6 +440,8 @@ export function fakeWindow(options = {}) {
   const layout = { wide: options.wide ?? true, listeners: /** @type {(() => void)[]} */ ([]) };
   const status = options.status ?? 200;
   const body = options.stock ?? fixtureStock();
+  // What the page has of the window's width: a classic scrollbar takes 15 px.
+  Object.assign(document.documentElement, { clientWidth: 1425 });
   const window = {
     document,
     localStorage: storage,

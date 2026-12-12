@@ -33,6 +33,15 @@ import { matcher, queryWords } from './search.js';
  */
 
 /**
+ * The item's own text: the lines of its tooltip in the game, as in
+ * `6 Slot Bag`.
+ *
+ * @typedef {object} ItemText
+ * @property {string[]} en English lines.
+ * @property {string[]} de German lines.
+ */
+
+/**
  * One stock item.
  *
  * @typedef {object} Item
@@ -47,6 +56,7 @@ import { matcher, queryWords } from './search.js';
  * @property {string | null} icon Path of the icon, or `null`.
  * @property {number | null} auction Auction price each in copper, or `null`.
  * @property {number | null} vendor Vendor price each in copper, or `null`.
+ * @property {ItemText} [text] The item's own text; absent when there is none.
  */
 
 /**
@@ -163,6 +173,17 @@ export const LIST_LIMIT = 25;
  */
 export function nameOf(item, lang) {
   return lang === 'de' ? item.name.de : item.name.en;
+}
+
+/**
+ * An item's own text in a language.
+ *
+ * @param {Item} item The item.
+ * @param {string} lang `en` or `de`.
+ * @returns {string[]} The lines, empty for an item without a text.
+ */
+export function textOf(item, lang) {
+  return (lang === 'de' ? item.text?.de : item.text?.en) ?? [];
 }
 
 /**

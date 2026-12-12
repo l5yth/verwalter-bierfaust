@@ -1,0 +1,240 @@
+{
+  "format": 1,
+  "banker": "Verwalter Bierfaust",
+  "realm": "RP",
+  "guild": "Zum Goldenen Hahn",
+  "faction": "Horde",
+  "city": "Orgrimmar",
+  "snapshot": "2026-12-12T11:16:00Z",
+  "coin": 2144,
+  "prices": {
+    "region": "eu",
+    "ruleset": "rp",
+    "set": "D",
+    "faction": "horde",
+    "house": 120,
+    "scan": "2026-12-12T10:00:00Z"
+  },
+  "items": [
+    {
+      "id": 765,
+      "name": {
+        "en": "Silverleaf",
+        "de": "Silberblatt"
+      },
+      "quality": 1,
+      "type": "herb",
+      "count": 3,
+      "where": {
+        "bank": 3
+      },
+      "icon": null,
+      "auction": 27,
+      "vendor": 10,
+      "text": {
+        "en": [
+          "Crafting Reagent"
+        ],
+        "de": [
+          "Handwerksmaterial"
+        ]
+      }
+    },
+    {
+      "id": 1274,
+      "name": {
+        "en": "Hops",
+        "de": "Hopfen"
+      },
+      "quality": 1,
+      "type": "other",
+      "count": 10,
+      "where": {
+        "mail": 10
+      },
+      "icon": null,
+      "auction": 9,
+      "vendor": 8
+    },
+    {
+      "id": 2101,
+      "name": {
+        "en": "Light Quiver",
+        "de": "Light Quiver"
+      },
+      "quality": 1,
+      "type": "other",
+      "count": 1,
+      "where": {
+        "bags": 1
+      },
+      "icon": null,
+      "auction": 100,
+      "vendor": 1,
+      "text": {
+        "en": [
+          "6 Slot Quiver",
+          "Equip: Increases ranged attack speed by 10%."
+        ],
+        "de": [
+          "6 Slot Quiver",
+          "Equip: Increases ranged attack speed by 10%."
+        ]
+      }
+    },
+    {
+      "id": 4496,
+      "name": {
+        "en": "Small Brown Pouch",
+        "de": "Kleiner brauner Beutel"
+      },
+      "quality": 1,
+      "type": "other",
+      "count": 2,
+      "where": {
+        "bags": 2
+      },
+      "icon": "icons/inv_misc_bag_09.jpg",
+      "auction": 200,
+      "vendor": 125,
+      "text": {
+        "en": [
+          "6 Slot Bag"
+        ],
+        "de": [
+          "6 Platz Behälter"
+        ]
+      }
+    },
+    {
+      "id": 4603,
+      "name": {
+        "en": "Raw Spotted Yellowtail",
+        "de": "Roher Tüpfelgelbschwanz"
+      },
+      "quality": 1,
+      "type": "meat",
+      "count": 5,
+      "where": {
+        "bank": 5
+      },
+      "icon": null,
+      "auction": 70,
+      "vendor": 4,
+      "text": {
+        "en": [
+          "Crafting Reagent",
+          "Requires Level 35",
+          "Use: Restores 841 health over 27 sec. Must remain seated while eating. (1 Sec Cooldown)"
+        ],
+        "de": [
+          "Handwerksmaterial",
+          "Benötigt Stufe 35",
+          "Benutzen: Stellt im Verlauf von 27 Sek. 841 Punkt(e) Gesundheit wieder her. Ihr müsst beim Essen sitzen bleiben. (1 Sek. Abklingzeit)"
+        ]
+      }
+    },
+    {
+      "id": 248687,
+      "name": {
+        "en": "Waylaid Crate: Journeyman Ore",
+        "de": "Abgefangene Kiste: Erz des Gesellen"
+      },
+      "quality": 1,
+      "type": "other",
+      "count": 2,
+      "where": {
+        "bank": 2
+      },
+      "icon": "icons/inv_crate_07.jpg",
+      "auction": 195,
+      "vendor": null,
+      "text": {
+        "en": [
+          "Crafting Reagent",
+          "Requires Level 10",
+          "Use: Fill the crate with any bundle from the following list:",
+          "- 10 Silver Ore",
+          "- 20 Iron Ore"
+        ],
+        "de": [
+          "Handwerksmaterial",
+          "Benötigt Stufe 10",
+          "Benutzen: Füllt die Kiste mit einem beliebigen Paket von der folgenden Liste:",
+          "- 10 Silbererz",
+          "- 20 Eisenerz"
+        ]
+      }
+    },
+    {
+      "id": 263511,
+      "name": {
+        "en": "Recipe: Skywall Souffle",
+        "de": "Rezept: Himmelswallsoufflé"
+      },
+      "quality": 1,
+      "type": "other",
+      "count": 1,
+      "where": {
+        "bags": 1
+      },
+      "icon": null,
+      "auction": 4693,
+      "vendor": 50,
+      "text": {
+        "en": [
+          "Requires Cooking (25)",
+          "Teaches you how to cook Skywall Souffle.",
+          "Skywall Souffle",
+          "Requires Level 5",
+          "Use: Restores 58 health over 18 sec. Must remain seated while eating. If you spend at least 10 sec eating, you will become well fed and gain 1 Stamina for 15 min. Additionally, experience gained from kills is increased by 5%. (1 Sec Cooldown)",
+          "Reagents: Small Egg (2), Simple Flour"
+        ],
+        "de": [
+          "Benötigt Kochkunst (25)",
+          "Lehrt Euch, wie man ein Himmelswallsoufflé zubereitet.",
+          "Himmelswallsoufflé",
+          "Benötigt Stufe 5",
+          "Benutzen: Stellt im Verlauf von 18 Sek. 58 Punkt(e) Gesundheit wieder her. Ihr müsst beim Essen sitzen bleiben. Wenn Ihr mindestens 10 Sek. mit Essen verbringt, werdet Ihr satt und erhaltet 15 Min. lang 1 Ausdauer. Außerdem wird die durch Siege erhaltene Erfahrung um 5% erhöht. (1 Sek. Abklingzeit)",
+          "Reagenzien: Kleines Ei (2), Herkömmliches Mehl"
+        ]
+      }
+    },
+    {
+      "id": 286979,
+      "name": {
+        "en": "Rotmender's Gloves",
+        "de": "Rotmender's Gloves"
+      },
+      "quality": 3,
+      "type": "gear",
+      "count": 1,
+      "where": {
+        "bank": 1
+      },
+      "icon": null,
+      "auction": 10000,
+      "vendor": null,
+      "text": {
+        "en": [
+          "Binds when equipped",
+          "Hands · Cloth",
+          "25 Armor",
+          "+3 Intellect",
+          "+8 Spirit",
+          "Requires Level 17",
+          "Estimated from the WoW Forever client data, stats can be a few points off"
+        ],
+        "de": [
+          "Wird beim Anlegen gebunden",
+          "Hände · Cloth",
+          "25 Rüstung",
+          "+3 Intelligenz",
+          "+8 Willenskraft",
+          "Benötigt Stufe 17",
+          "Aus den WoW-Forever-Clientdaten geschätzt, Werte können um einige Punkte abweichen"
+        ]
+      }
+    }
+  ]
+}

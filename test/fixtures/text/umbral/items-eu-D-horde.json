@@ -1,0 +1,10 @@
+{"region":"eu","set":"D","label":"Roleplay","faction":"horde","house":120,"ts":1797069600,"scanned":1797071826,"ref_ts":1796990400,"tsm_ts":1797036274,"credit":"Data by Umbral Market","home":"https://umbralmarket.com/forever","item_url":"https://umbralmarket.com/forever/item/{id}","attribution":"Required: wherever these prices are shown, show a visible link \"Data by Umbral Market\" to https://umbralmarket.com/forever (HTML: <a href=\"https://umbralmarket.com/forever\">Data by Umbral Market</a>). Free to use on that condition.","terms":"https://umbralmarket.com/forever/developers#terms","fields":["id","bkey","sfx","name","q","icon","cls","sub","ilvl","req","minp","mkt","med","qty","n","chg24","inv","sold_per_day","sale_rate","avg_sale"],"rows":[
+[765,"","","Silverleaf",1,"inv_misc_herb_10",7,9,5,0,27,27,27,447,27,28.6,0,5828.625,0.785,22],
+[1274,"","","Hops",1,"inv_misc_herb_08",12,0,1,0,9,9,9,18,8,-18.2,0,95.256,0.588,10],
+[2101,"","","Light Quiver",1,"inv_misc_quiver_09",11,2,1,1,100,100,100,2,2,null,18,0.599,0.063,9],
+[4496,"","","Small Brown Pouch",1,"inv_misc_bag_09",1,0,5,0,200,200,230,9,9,-12.3,18,16.856,0.688,190],
+[4603,"","","Raw Spotted Yellowtail",1,"inv_misc_fish_01",7,8,45,35,70,70,70,271,18,250.0,0,2148.482,0.788,42],
+[248687,"","","Waylaid Crate: Journeyman Ore",1,"inv_crate_07",0,8,1,10,194,195,249,72,46,-13.3,0,401.004,0.474,73],
+[263511,"","","Recipe: Skywall Souffle",1,"inv_scroll_03",9,5,15,0,4693,4693,5200,7,7,-14.6,0,11.058,0.582,1080],
+[286979,"","","Rotmender's Gloves",3,"inv_gauntlets_22",4,1,22,17,10000,10000,10000,4,4,150.0,10,7.739,0.737,4456]
+]}

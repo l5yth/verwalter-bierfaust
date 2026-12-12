@@ -59,7 +59,7 @@ Needs Node.js 24 or later, and Chromium or Google Chrome on `PATH`.
 
 ## Data
 
-- Prices, item names and item types: Umbral Market, https://umbralmarket.com/forever
+- Prices, item names, item types and item texts: Umbral Market, https://umbralmarket.com/forever
 - Icons: Blizzard's icon server, copied into the site at build time.
 - Counts and coin: the lagerbuch snapshot in `data/inventory.json`.
 

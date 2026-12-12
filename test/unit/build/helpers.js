@@ -39,6 +39,9 @@ export const REAL_INVENTORY = fileURLToPath(
   new URL('../../fixtures/real-2026-12-11/inventory.json', import.meta.url),
 );
 
+/** Recorded answers whose tooltips carry the game's text, with their snapshot. */
+export const TEXT_FIXTURE = fileURLToPath(new URL('../../fixtures/text', import.meta.url));
+
 /** The repository's bank configuration. */
 export const CONFIG = fileURLToPath(new URL('../../../bank.json', import.meta.url));
 
@@ -71,6 +74,11 @@ export const EXPECTED_SLOTS = await readJson(
 /** The expected stock.json of the real snapshot. */
 export const EXPECTED_REAL = await readJson(
   fileURLToPath(new URL('../../fixtures/expected-stock-real.json', import.meta.url)),
+);
+
+/** The expected stock.json of the snapshot whose items have a text. */
+export const EXPECTED_TEXT = await readJson(
+  fileURLToPath(new URL('../../fixtures/expected-stock-text.json', import.meta.url)),
 );
 
 /**

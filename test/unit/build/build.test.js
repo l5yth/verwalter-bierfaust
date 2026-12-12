@@ -220,6 +220,7 @@ describe('build', () => {
     assert.deepStrictEqual(await readJson(join(dir, 'c9d-1', 'data', 'stock.json')), EXPECTED);
     calls.length = 0;
     await runBuild(options(dir, { fixtures: null, cache, out: join(dir, 'c9d-2') }), deps);
+    assert.equal(calls.length, 2);
     assert.deepEqual(kinds(calls), { houses: 1, items: 1, tooltips: 0, icons: 0 });
     assert.deepStrictEqual(await readJson(join(dir, 'c9d-2', 'data', 'stock.json')), EXPECTED);
   });

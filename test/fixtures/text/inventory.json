@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "generator": "lagerbuch 0.2.0",
+  "snapshot": "2026-12-12T11:16:00Z",
+  "characters": [
+    {
+      "name": "Verwalter Bierfaust",
+      "realm": "RP",
+      "guild": "Zum Goldenen Hahn",
+      "class": "WARRIOR",
+      "race": "Orc",
+      "faction": "Horde",
+      "money": 2144,
+      "items": [
+        {"id": 1274, "name": "Hops", "quality": 1, "bound": false, "count": 10, "where": {"mail": 10}},
+        {"id": 2101, "name": "Light Quiver", "quality": 1, "bound": false, "count": 1, "where": {"bags": 1}},
+        {"id": 4603, "name": "Raw Spotted Yellowtail", "quality": 1, "bound": false, "count": 5, "where": {"bank": 5}},
+        {"id": 263511, "name": "Recipe: Skywall Souffle", "quality": 1, "bound": false, "count": 1, "where": {"bags": 1}},
+        {"id": 286979, "name": "Rotmender's Gloves", "quality": 3, "bound": false, "count": 1, "where": {"bank": 1}},
+        {"id": 765, "name": "Silverleaf", "quality": 1, "bound": false, "count": 3, "where": {"bank": 3}},
+        {"id": 4496, "name": "Small Brown Pouch", "quality": 1, "bound": false, "count": 2, "where": {"bags": 2}},
+        {"id": 248687, "name": "Waylaid Crate: Journeyman Ore", "quality": 1, "bound": false, "count": 2, "where": {"bank": 2}}
+      ]
+    }
+  ],
+  "guilds": [],
+  "warband": {"money": 0, "items": []}
+}

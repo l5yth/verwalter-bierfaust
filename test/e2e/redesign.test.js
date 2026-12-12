@@ -297,7 +297,7 @@ test('RD2 pin and release', { skip }, async () => {
     assert.equal(await page.style('#pin-name', 'color'), 'rgb(241, 233, 218)');
     assert.equal(
       await page.attr('#pin-name', 'href'),
-      'https://umbralmarket.com/forever/item/2770',
+      'https://umbralmarket.com/forever/item/2770?region=eu&set=D&faction=horde',
     );
     assert.equal(await page.text('#pin-sub'), 'Common · Ore & Stone · Kupfererz');
     assert.equal(await page.text('#pin-count-label'), 'Count');
@@ -843,7 +843,7 @@ test('RD7 narrow layout', { skip }, async () => {
     assert.equal(await page.text('a#panel-name'), 'Copper Ore');
     assert.equal(
       await page.attr('a#panel-name', 'href'),
-      'https://umbralmarket.com/forever/item/2770',
+      'https://umbralmarket.com/forever/item/2770?region=eu&set=D&faction=horde',
     );
     assert.equal(await page.text('#panel-sub'), 'Common · Ore & Stone · Kupfererz');
     assert.equal(await page.text('#panel-close'), 'Close');

@@ -130,7 +130,9 @@ export function hostOf(win) {
     storage,
     languages: nav.languages?.length ? nav.languages : [nav.language ?? ''],
     viewport: () => ({
-      width: win.innerWidth,
+      // Without the scrollbar, which innerWidth counts in: a tooltip placed
+      // under it would make the page scroll sideways.
+      width: win.document.documentElement.clientWidth,
       height: win.innerHeight,
       x: win.scrollX,
       y: win.scrollY,

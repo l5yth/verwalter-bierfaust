@@ -212,6 +212,9 @@ describe('cache', () => {
   });
 
   test('C9e answers are kept for less than 30 days, 404s included', async () => {
+    // Written out, not taken from the module: a wrong age there must fail here.
+    const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+    assert.equal(CACHE_MAX_AGE_MS, THIRTY_DAYS);
     let now = NOW;
     /** @type {string[]} */
     const asked = [];
@@ -229,11 +232,11 @@ describe('cache', () => {
     );
     assert.equal((await transport.cached('tooltip-2770-de', TOOLTIP)).body.toString(), `at ${NOW}`);
     assert.equal((await transport.cached('icon-inv_ore_copper_01', ICON)).status, 404);
-    now = NOW + CACHE_MAX_AGE_MS - 1;
+    now = NOW + THIRTY_DAYS - 1;
     assert.equal((await transport.cached('tooltip-2770-de', TOOLTIP)).body.toString(), `at ${NOW}`);
     assert.equal((await transport.cached('icon-inv_ore_copper_01', ICON)).status, 404);
     assert.equal(asked.length, 2);
-    now = NOW + CACHE_MAX_AGE_MS;
+    now = NOW + THIRTY_DAYS;
     assert.equal((await transport.cached('tooltip-2770-de', TOOLTIP)).body.toString(), `at ${now}`);
     assert.equal((await transport.cached('icon-inv_ore_copper_01', ICON)).status, 404);
     assert.equal(asked.length, 4);

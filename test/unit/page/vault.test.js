@@ -130,7 +130,10 @@ test('RD2 the pinned head names the item, its count, place, prices and links', (
   const name = doc.$('pin-name');
   assert.equal(name.textContent, 'Copper Ore');
   assert.ok(name.classList.contains('q1'));
-  assert.equal(name.getAttribute('href'), 'https://umbralmarket.com/forever/item/2770');
+  assert.equal(
+    name.getAttribute('href'),
+    'https://umbralmarket.com/forever/item/2770?region=eu&set=D&faction=horde',
+  );
   assert.equal(name.getAttribute('rel'), 'noopener noreferrer');
   assert.equal(doc.$('pin-sub').textContent, 'Common · Ore & Stone · Kupfererz');
   assert.equal(doc.$('pin-count-label').textContent, 'Count');
