@@ -24,7 +24,7 @@
 import assert from 'node:assert/strict';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { after, before, test } from 'node:test';
+import { after, test } from 'node:test';
 import {
   buildSite,
   findBrowser,
@@ -105,9 +105,17 @@ if (browserPath === null && process.env.CI) {
   });
 }
 
-before(async () => {
+/** @type {Promise<void> | undefined} The start of the sites and the browser, once begun. */
+let started;
+
+/**
+ * Build both sites, start their servers and launch the browser.
+ *
+ * @returns {Promise<void>} Resolves once all of them run.
+ */
+async function start() {
   if (browserPath === null) {
-    return;
+    throw new Error(NO_BROWSER);
   }
   temp = await makeTemp('bierfaust-e2e-');
   buildSite(join(REPO, 'test/fixtures/acceptance/inventory.json'), join(temp, 'fixture'));
@@ -115,7 +123,22 @@ before(async () => {
   fixture = await serveSite(join(temp, 'fixture'));
   real = await serveSite(join(temp, 'real'));
   browser = await launchBrowser(browserPath);
-});
+}
+
+/**
+ * Start the sites and the browser on the first call; later calls share it.
+ *
+ * Tests reach it through `withPage`, so a run whose name pattern selects none
+ * of this file's tests starts nothing. A file-level `before` hook runs even
+ * then, and the `after` hook that stops the browser does not, so such a run
+ * never ends (ACCEPTANCE, "Tests titled X").
+ *
+ * @returns {Promise<void>} Resolves once the sites and the browser run.
+ */
+function ready() {
+  started ??= start();
+  return started;
+}
 
 after(async () => {
   await browser?.close();
@@ -128,14 +151,17 @@ after(async () => {
 
 /**
  * Open a site in a fresh tab, run checks on it, and close it again, keeping
- * the requests it made for D12.
+ * the requests it made for D12. The first call starts the sites and the
+ * browser.
  *
- * @param {Site | undefined} site The site.
+ * @param {'fixture' | 'real'} name The site.
  * @param {Omit<PageOptions, 'url'>} options Viewport and language.
  * @param {(page: Page) => Promise<void>} checks The checks.
  * @returns {Promise<void>} Resolves when the checks pass.
  */
-async function withPage(site, options, checks) {
+async function withPage(name, options, checks) {
+  await ready();
+  const site = name === 'fixture' ? fixture : real;
   if (browser === undefined || site === undefined) {
     throw new Error('the browser or the site did not start');
   }
@@ -214,8 +240,55 @@ function tile(id) {
   return `#bag .item[data-id="${id}"]`;
 }
 
+/**
+ * Assert every row of the D6 table, the panel content of Copper Ore. D10
+ * expects the same content in the bottom sheet of the narrow layout.
+ *
+ * @param {Page} page The page, with Copper Ore selected.
+ * @returns {Promise<void>} Resolves when every row matches.
+ */
+async function copperOrePanel(page) {
+  assert.equal(await page.text('a#panel-name'), 'Copper Ore');
+  assert.equal(
+    await page.attr('a#panel-name', 'href'),
+    'https://umbralmarket.com/forever/item/2770',
+  );
+  assert.equal(await page.text('#panel-sub'), 'Common · Ore & Stone');
+  assert.equal(await page.text('#panel-count'), '51');
+  assert.equal(await page.text('#panel-where'), 'Bank 51');
+  assert.equal(await page.text('#panel-id'), '2770');
+  assert.equal(await page.text('#panel-auction-each'), '1s 40c');
+  assert.equal(await page.text('#panel-auction-total'), '71s 40c');
+  assert.equal(await page.attr('#panel-auction', 'data-chosen'), 'true');
+  assert.equal(await page.text('#panel-vendor-each'), '5c');
+  assert.equal(await page.text('#panel-vendor-total'), '2s 55c');
+  assert.equal(await page.text('a#panel-wowhead'), 'Open on Wowhead');
+  assert.equal(
+    await page.attr('a#panel-wowhead', 'href'),
+    'https://www.wowhead.com/forever/item=2770',
+  );
+}
+
+/**
+ * Assert that the page links to Umbral Market or Wowhead at least once and
+ * that every such link has `rel="noopener noreferrer"` (D6).
+ *
+ * @param {Page} page The page.
+ * @returns {Promise<void>} Resolves when every such link carries both words.
+ */
+async function safeLinks(page) {
+  const rels = await page.evaluate(
+    `[...document.querySelectorAll('a[href*="umbralmarket.com"], a[href*="wowhead.com"]')].map((a) => a.rel)`,
+  );
+  assert.ok(rels.length > 0, 'links to Umbral Market and Wowhead exist');
+  for (const rel of rels) {
+    const words = String(rel).split(/\s+/);
+    assert.ok(words.includes('noopener') && words.includes('noreferrer'), `rel "${rel}"`);
+  }
+}
+
 test('D1 header, tiles and footer', { skip }, async () => {
-  await withPage(fixture, {}, async (page) => {
+  await withPage('fixture', {}, async (page) => {
     assert.equal(await page.text('#eyebrow'), 'Temporary guild bank · Horde · RP ruleset');
     assert.equal(await page.text('#title'), 'Zum Goldenen Hahn');
     assert.equal(
@@ -246,7 +319,7 @@ test('D1 header, tiles and footer', { skip }, async () => {
 });
 
 test('D2 defaults and the bag', { skip }, async () => {
-  await withPage(fixture, {}, async (page) => {
+  await withPage('fixture', {}, async (page) => {
     for (const selector of [
       '#view-bag',
       '#sort-value',
@@ -280,7 +353,7 @@ test('D2 defaults and the bag', { skip }, async () => {
 });
 
 test('D3 sorting', { skip }, async () => {
-  await withPage(fixture, {}, async (page) => {
+  await withPage('fixture', {}, async (page) => {
     await page.click('#sort-count');
     assert.deepEqual(
       await page.bagIds(),
@@ -305,7 +378,7 @@ test('D3 sorting', { skip }, async () => {
     assert.ok((await ring(page, '#sum-vendor')).includes(GOLD), 'vendor tile is gold');
     assert.ok(!(await ring(page, '#sum-auction')).includes(GOLD), 'auction tile is not gold');
   });
-  await withPage(fixture, { lang: 'de-DE' }, async (page) => {
+  await withPage('fixture', { lang: 'de-DE' }, async (page) => {
     await page.click('#sort-name');
     assert.deepEqual(
       await page.bagIds(),
@@ -315,7 +388,7 @@ test('D3 sorting', { skip }, async () => {
 });
 
 test('D4 type filter', { skip }, async () => {
-  await withPage(fixture, {}, async (page) => {
+  await withPage('fixture', {}, async (page) => {
     const rows = await page.evaluate(
       `[...document.querySelectorAll('#types button[data-type]')].map((b) => [b.dataset.type, ...['.type-label', '.type-count', '.type-value'].map((s) => b.querySelector(s)?.textContent.trim() ?? null)])`,
     );
@@ -331,7 +404,7 @@ test('D4 type filter', { skip }, async () => {
 });
 
 test('D5 search', { skip }, async () => {
-  await withPage(fixture, {}, async (page) => {
+  await withPage('fixture', {}, async (page) => {
     await page.fill('#search', 'linen');
     assert.deepEqual(await page.bagIds(), [2589, 4238]);
     await page.fill('#search', 'LINEN');
@@ -345,34 +418,16 @@ test('D5 search', { skip }, async () => {
     await page.fill('#search', 'linen');
     assert.deepEqual(await page.bagIds(), [4238]);
   });
-  await withPage(fixture, { lang: 'de-DE' }, async (page) => {
+  await withPage('fixture', { lang: 'de-DE' }, async (page) => {
     await page.fill('#search', 'leinen');
     assert.deepEqual(await page.bagIds(), [2589, 4238]);
   });
 });
 
 test('D6 item panel', { skip }, async () => {
-  await withPage(fixture, {}, async (page) => {
+  await withPage('fixture', {}, async (page) => {
     await page.click(tile(2770));
-    assert.equal(await page.text('a#panel-name'), 'Copper Ore');
-    assert.equal(
-      await page.attr('a#panel-name', 'href'),
-      'https://umbralmarket.com/forever/item/2770',
-    );
-    assert.equal(await page.text('#panel-sub'), 'Common · Ore & Stone');
-    assert.equal(await page.text('#panel-count'), '51');
-    assert.equal(await page.text('#panel-where'), 'Bank 51');
-    assert.equal(await page.text('#panel-id'), '2770');
-    assert.equal(await page.text('#panel-auction-each'), '1s 40c');
-    assert.equal(await page.text('#panel-auction-total'), '71s 40c');
-    assert.equal(await page.attr('#panel-auction', 'data-chosen'), 'true');
-    assert.equal(await page.text('#panel-vendor-each'), '5c');
-    assert.equal(await page.text('#panel-vendor-total'), '2s 55c');
-    assert.equal(await page.text('a#panel-wowhead'), 'Open on Wowhead');
-    assert.equal(
-      await page.attr('a#panel-wowhead', 'href'),
-      'https://www.wowhead.com/forever/item=2770',
-    );
+    await copperOrePanel(page);
     await page.click(tile(2589));
     assert.equal(await page.text('#panel-where'), 'Mail 15 · Void storage 5');
     await page.click(tile(774));
@@ -388,21 +443,14 @@ test('D6 item panel', { skip }, async () => {
     ]) {
       assert.equal(await page.text(selector), 'n/a', selector);
     }
-    const rels = await page.evaluate(
-      `[...document.querySelectorAll('a[href*="umbralmarket.com"], a[href*="wowhead.com"]')].map((a) => a.rel)`,
-    );
-    assert.ok(rels.length > 0, 'links to Umbral Market and Wowhead exist');
-    for (const rel of rels) {
-      const words = String(rel).split(/\s+/);
-      assert.ok(words.includes('noopener') && words.includes('noreferrer'), `rel "${rel}"`);
-    }
+    await safeLinks(page);
     assert.equal(await page.style('#panel', 'position'), 'sticky');
     assert.equal(await page.style('#panel', 'top'), '16px');
   });
 });
 
 test('D7 list view', { skip }, async () => {
-  await withPage(fixture, {}, async (page) => {
+  await withPage('fixture', {}, async (page) => {
     await page.click('#view-list');
     await expectShown(page, '#list', true);
     assert.deepEqual(
@@ -422,13 +470,14 @@ test('D7 list view', { skip }, async () => {
     for (const row of rows) {
       assert.equal(row.href, `https://umbralmarket.com/forever/item/${row.id}`);
     }
+    await safeLinks(page);
     await hasTexts(page, '#list-sums', ['125', '5g 92s 40c', '10s 62c']);
     assert.equal(await page.shown('#show-all'), false, 'no Show all button');
   });
 });
 
 test('D8 German', { skip }, async () => {
-  await withPage(fixture, { lang: 'de-DE' }, async (page) => {
+  await withPage('fixture', { lang: 'de-DE' }, async (page) => {
     assert.equal(await page.evaluate('document.documentElement.lang'), 'de');
     assert.equal(await page.text('#eyebrow'), 'Vorläufige Gildenbank · Horde · RP-Regelwerk');
     assert.equal(
@@ -461,7 +510,7 @@ test('D8 German', { skip }, async () => {
 
 test('D9 the language switch is remembered', { skip }, async () => {
   const english = 'Temporary guild bank · Horde · RP ruleset';
-  await withPage(fixture, { lang: 'de-DE' }, async (page) => {
+  await withPage('fixture', { lang: 'de-DE' }, async (page) => {
     assert.equal(await page.evaluate('document.documentElement.lang'), 'de');
     await page.click('#lang-en');
     assert.equal(await page.evaluate('document.documentElement.lang'), 'en');
@@ -470,14 +519,14 @@ test('D9 the language switch is remembered', { skip }, async () => {
     assert.equal(await page.evaluate('document.documentElement.lang'), 'en');
     assert.equal(await page.text('#eyebrow'), english);
   });
-  await withPage(fixture, { lang: 'en-US' }, async (page) => {
+  await withPage('fixture', { lang: 'en-US' }, async (page) => {
     assert.equal(await page.evaluate('document.documentElement.lang'), 'en');
     assert.equal(await page.text('#eyebrow'), english);
   });
 });
 
 test('D10 narrow layout', { skip }, async () => {
-  await withPage(fixture, { width: 390, height: 844, mobile: true }, async (page) => {
+  await withPage('fixture', { width: 390, height: 844, mobile: true }, async (page) => {
     await expectShown(page, '#compact-eyebrow', true);
     assert.equal(await page.text('#compact-eyebrow'), 'Temporary guild bank');
     await expectShown(page, '#title', true);
@@ -503,18 +552,8 @@ test('D10 narrow layout', { skip }, async () => {
     );
     assert.equal(sheet.position, 'fixed', 'the sheet is fixed');
     assert.ok(Math.abs(sheet.bottom - sheet.height) <= 1, 'the sheet sits at the bottom');
-    assert.equal(await page.text('a#panel-name'), 'Copper Ore');
-    assert.equal(await page.text('#panel-sub'), 'Common · Ore & Stone');
-    assert.equal(await page.text('#panel-count'), '51');
-    assert.equal(await page.text('#panel-where'), 'Bank 51');
-    assert.equal(await page.text('#panel-auction-each'), '1s 40c');
-    assert.equal(await page.text('#panel-auction-total'), '71s 40c');
-    assert.equal(await page.text('#panel-vendor-each'), '5c');
-    assert.equal(await page.text('#panel-vendor-total'), '2s 55c');
-    assert.equal(
-      await page.attr('a#panel-wowhead', 'href'),
-      'https://www.wowhead.com/forever/item=2770',
-    );
+    await copperOrePanel(page);
+    await safeLinks(page);
     await expectShown(page, '#panel-close', true);
     assert.equal(await page.text('#panel-close'), 'Close');
     await page.click('#panel-close');
@@ -527,7 +566,7 @@ test('D10 narrow layout', { skip }, async () => {
 });
 
 test('D11 empty vault', { skip }, async () => {
-  await withPage(real, {}, async (page) => {
+  await withPage('real', {}, async (page) => {
     assert.deepEqual(await page.bagIds(), []);
     await expectShown(page, '#empty', true);
     assert.equal(
@@ -543,7 +582,7 @@ test('D11 empty vault', { skip }, async () => {
 });
 
 test('D12 no third-party requests', { skip }, async () => {
-  await withPage(fixture, {}, async (page) => {
+  await withPage('fixture', {}, async (page) => {
     assert.equal(await page.attr('meta[http-equiv="Content-Security-Policy"]', 'content'), CSP);
   });
   assert.ok(seen.length > 0, 'requests were recorded');
@@ -554,7 +593,7 @@ test('D12 no third-party requests', { skip }, async () => {
 });
 
 test('D13 fonts and look', { skip }, async () => {
-  await withPage(fixture, {}, async (page) => {
+  await withPage('fixture', {}, async (page) => {
     /** @type {string[]} */
     const loaded = await page.evaluate(
       `document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '')))`,
@@ -584,14 +623,24 @@ test('D14 keyboard and screen readers', { skip }, async () => {
     view: ['#view-bag', '#view-list'],
     lang: ['#lang-en', '#lang-de'],
     types: TYPES.map(([type]) => `#types button[data-type="${type}"]`),
+    chips: TYPES.map(([type]) => `#chips button[data-type="${type}"]`),
   };
   const off = (/** @type {number} */ n) => Array(n).fill('false');
-  await withPage(fixture, {}, async (page) => {
+  await withPage('fixture', {}, async (page) => {
     assert.deepEqual(await pressed(page, groups.basis), ['true', 'false']);
     assert.deepEqual(await pressed(page, groups.sort), ['true', ...off(3)]);
     assert.deepEqual(await pressed(page, groups.view), ['true', 'false']);
     assert.deepEqual(await pressed(page, groups.lang), ['true', 'false']);
     assert.deepEqual(await pressed(page, groups.types), ['true', ...off(10)]);
+    assert.deepEqual(await pressed(page, groups.chips), ['true', ...off(10)]);
+    /** @type {{ tag: string, pressed: string | null }[]} */
+    const tiles = await page.evaluate(
+      `[...document.querySelectorAll('#bag .item')].map((t) => ({ tag: t.tagName, pressed: t.getAttribute('aria-pressed') }))`,
+    );
+    assert.equal(tiles.length, 12, 'twelve tiles');
+    for (const t of tiles) {
+      assert.deepEqual(t, { tag: 'BUTTON', pressed: 'false' }, 'each tile is an unpressed button');
+    }
     assert.equal(await page.attr(tile(2770), 'aria-label'), 'Copper Ore, 51, 71s 40c');
     assert.equal(await page.attr(tile(4632), 'aria-label'), 'Ornate Bronze Lockbox, 1, n/a');
     await page.click('#basis-vendor');
@@ -600,10 +649,11 @@ test('D14 keyboard and screen readers', { skip }, async () => {
     assert.deepEqual(await pressed(page, groups.sort), ['false', 'false', 'true', 'false']);
     await page.click('#types button[data-type="cloth"]');
     assert.deepEqual(await pressed(page, groups.types), ['false', 'true', ...off(9)]);
+    assert.deepEqual(await pressed(page, groups.chips), ['false', 'true', ...off(9)]);
     await page.click('#view-list');
     assert.deepEqual(await pressed(page, groups.view), ['false', 'true']);
   });
-  await withPage(fixture, {}, async (page) => {
+  await withPage('fixture', {}, async (page) => {
     await page.evaluate('document.activeElement?.blur(); true');
     let reachedSearch = false;
     /** @type {string | null} */
