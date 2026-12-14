@@ -1,7 +1,7 @@
 {
   "format": 1,
   "generator": "lagerbuch 0.2.0",
-  "snapshot": "2026-12-13T22:58:13Z",
+  "snapshot": "2026-12-14T22:34:27Z",
   "characters": [
     {
       "name": "Verwalter Bierfaust",
@@ -11,7 +11,7 @@
       "race": "Orc",
       "faction": "Horde",
       "money": 12551,
-      "free": {"bags": 33, "bank": 0, "void": null},
+      "free": {"bags": 32, "bank": 0, "void": null},
       "items": [
         {"id": 2453, "name": "Bruiseweed", "quality": 1, "bound": false, "count": 3, "where": {"bank": 3}, "stacks": {"bank": [3]}},
         {"id": 5503, "name": "Clam Meat", "quality": 1, "bound": false, "count": 2, "where": {"bank": 2}, "stacks": {"bank": [2]}},
@@ -32,7 +32,7 @@
         {"id": 2838, "name": "Heavy Stone", "quality": 1, "bound": false, "count": 1, "where": {"bank": 1}, "stacks": {"bank": [1]}},
         {"id": 1274, "name": "Hops", "quality": 1, "bound": false, "count": 1, "where": {"bank": 1}, "stacks": {"bank": [1]}},
         {"id": 1529, "name": "Jade", "quality": 2, "bound": false, "count": 2, "where": {"bank": 2}, "stacks": {"bank": [2]}},
-        {"id": 5637, "name": "Large Fang", "quality": 1, "bound": false, "count": 3, "where": {"bank": 3}, "stacks": {"bank": [3]}},
+        {"id": 5637, "name": "Large Fang", "quality": 1, "bound": false, "count": 4, "where": {"bank": 4}, "stacks": {"bank": [4]}},
         {"id": 1015, "name": "Lean Wolf Flank", "quality": 1, "bound": false, "count": 5, "where": {"bank": 5}, "stacks": {"bank": [5]}},
         {"id": 1705, "name": "Lesser Moonstone", "quality": 2, "bound": false, "count": 1, "where": {"bank": 1}, "stacks": {"bank": [1]}},
         {"id": 2304, "name": "Light Armor Kit", "quality": 1, "bound": false, "count": 3, "where": {"bags": 3}, "stacks": {"bags": [3]}},
@@ -40,6 +40,7 @@
         {"id": 2318, "name": "Light Leather", "quality": 1, "bound": false, "count": 16, "where": {"bank": 16}, "stacks": {"bank": [16]}},
         {"id": 4238, "name": "Linen Bag", "quality": 1, "bound": false, "count": 1, "where": {"bags": 1}, "stacks": {"bags": [1]}},
         {"id": 2589, "name": "Linen Cloth", "quality": 1, "bound": false, "count": 55, "where": {"bank": 55}, "stacks": {"bank": [20, 20, 15]}},
+        {"id": 3731, "name": "Lion Meat", "quality": 1, "bound": false, "count": 1, "where": {"bags": 1}, "stacks": {"bags": [1]}},
         {"id": 785, "name": "Mageroyal", "quality": 1, "bound": false, "count": 2, "where": {"bank": 2}, "stacks": {"bank": [2]}},
         {"id": 774, "name": "Malachite", "quality": 2, "bound": false, "count": 11, "where": {"bank": 11}, "stacks": {"bank": [11]}},
         {"id": 2313, "name": "Medium Armor Kit", "quality": 1, "bound": false, "count": 4, "where": {"bags": 4}, "stacks": {"bags": [4]}},
@@ -90,7 +91,7 @@
         {"id": 5470, "name": "Thunder Lizard Tail", "quality": 1, "bound": false, "count": 1, "where": {"bank": 1}, "stacks": {"bank": [1]}},
         {"id": 12202, "name": "Tiger Meat", "quality": 1, "bound": false, "count": 2, "where": {"bank": 2}, "stacks": {"bank": [2]}},
         {"id": 818, "name": "Tigerseye", "quality": 2, "bound": false, "count": 6, "where": {"bank": 6}, "stacks": {"bank": [6]}},
-        {"id": 11407, "name": "Torn Bear Pelt", "quality": 1, "bound": false, "count": 1, "where": {"bank": 1}, "stacks": {"bank": [1]}},
+        {"id": 11407, "name": "Torn Bear Pelt", "quality": 1, "bound": false, "count": 2, "where": {"bank": 2}, "stacks": {"bank": [2]}},
         {"id": 248704, "name": "Waylaid Crate: Apprentice Parts", "quality": 2, "bound": false, "count": 1, "where": {"bags": 1}, "stacks": {"bags": [1]}},
         {"id": 248689, "name": "Waylaid Crate: Journeyman Curiosities", "quality": 1, "bound": false, "count": 2, "where": {"bags": 2}, "stacks": {"bags": [2]}},
         {"id": 248687, "name": "Waylaid Crate: Journeyman Ore", "quality": 1, "bound": false, "count": 2, "where": {"bags": 2}, "stacks": {"bags": [2]}},
